@@ -1,0 +1,49 @@
+import pygame
+from atomchess.constants import *
+from atomchess import engine
+
+FPS = 15
+WIN = pygame.display.set_mode((WIDTH, HEIGHT))
+IMAGES = {}
+pygame.display.set_caption("Bruh")
+
+def loadImages():
+	pieces = ["wp", "wR", "wN", "wB", "wQ", "wK", "bp", "bR", "bN", "bB", "bQ", "bK"]
+	for piece in pieces:
+		IMAGES[piece] = pygame.transform.scale(pygame.image.load(f"atomchess/images/{piece}.png"), (SQUARE_SIZE, SQUARE_SIZE))
+
+def main():
+	clock = pygame.time.Clock()
+	gs = engine.GameState()
+	loadImages()
+	run = True
+	while run:
+		clock.tick(FPS)
+		for event in pygame.event.get():
+			if event.type == pygame.QUIT:
+				run = False
+		drawGameState(WIN, gs)
+		pygame.display.update()
+
+	pygame.quit()
+
+def drawGameState(screen, gs):
+	drawBoard(screen, gs.board)
+	drawPieces(screen, gs.board)
+
+
+def drawBoard(screen, board):
+	for r in range(ROWS):
+		for c in range(COLS):
+			color = COLORS[((r+c) % 2)]
+			pygame.draw.rect(screen, color, (c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+
+def drawPieces(screen, board):
+	for r in range(ROWS):
+		for c in range(COLS):
+			piece = board[r][c]
+			if piece != "--":
+				screen.blit(IMAGES[piece], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+			
+if __name__ == "__main__":
+	main()
