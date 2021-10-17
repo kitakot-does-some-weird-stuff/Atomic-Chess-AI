@@ -17,11 +17,32 @@ def main():
 	gs = engine.GameState()
 	loadImages()
 	run = True
+	sqSelected = () #no square
+	playerClicks = []
 	while run:
 		clock.tick(FPS)
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
 				run = False
+
+			elif event.type == pygame.MOUSEBUTTONDOWN:
+				location = pygame.mouse.get_pos() #xy
+				col = location[0]//SQUARE_SIZE
+				row = location[1]//SQUARE_SIZE
+				if sqSelected == (row, col):
+					sqSelected = () #deselect
+					playerClicks = []
+				else:
+					sqSelected = (row, col) #click #1
+					playerClicks.append(sqSelected)
+				if len(playerClicks) == 2:
+					move = engine.Move(playerClicks[0], playerClicks[1], gs.board) #click #2
+					print(move.getChessNotation())
+					gs.makeMove(move)
+					sqSelected = ()
+					playerClicks = []
+
+
 		drawGameState(WIN, gs)
 		pygame.display.update()
 
