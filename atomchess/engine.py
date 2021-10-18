@@ -27,24 +27,25 @@ class GameState():
 		if self.colStart < 0:
 			self.colStart = 0
 		if self.colEnd > 7:
-			self.colEnd = 7
+			self.colEnd = 7 #checking if explosion is on the edge of the board
 
 	def boom(self, row, col):
 		self.boomCheck(row, col)
 		for r in range(self.rowStart, self.rowEnd+1, 1):
 			for c in range(self.colStart, self.colEnd+1, 1):
-				if self.board[r][c] != "wp" and self.board[r][c] != "bp":
-					self.board[r][c] = "--"
+				if self.board[r][c] != "wp" and self.board[r][c] != "bp": 
+					self.board[r][c] = "--" #EXPLOSIONS!!!
 
 	def makeMove(self, move):
-		if self.board[move.endRow][move.endCol] != "--":
-			self.boom(move.endRow, move.endCol)
-			self.board[move.endRow][move.endCol] = "--"
-		else:
-			self.board[move.endRow][move.endCol] = move.pieceMoved
-		self.board[move.startRow][move.startCol] = "--"
-		self.moveLog.append(move)
-		self.whiteToMove = not self.whiteToMove
+		if self.board[move.startRow][move.startCol] != "--":
+			if self.board[move.endRow][move.endCol] != "--":
+				self.boom(move.endRow, move.endCol)
+				self.board[move.endRow][move.endCol] = "--"
+			else:
+				self.board[move.endRow][move.endCol] = move.pieceMoved
+			self.board[move.startRow][move.startCol] = "--"
+			self.moveLog.append(move)
+			self.whiteToMove = not self.whiteToMove
 
 
 
