@@ -15,11 +15,38 @@ class GameState():
 		self.whiteToMove = True
 		self.moveLog = []
 
+	def boomCheck(self, row, col):
+		self.rowStart = row-1
+		self.rowEnd = row+1
+		self.colStart = col-1
+		self.colEnd = col+1
+		if self.rowStart < 0:
+			self.rowStart = 0
+		if self.rowEnd > 7:
+			self.rowEnd = 7
+		if self.colStart < 0:
+			self.colStart = 0
+		if self.colEnd > 7:
+			self.colEnd = 7
+
+	def boom(self, row, col):
+		self.boomCheck(row, col)
+		for r in range(self.rowStart, self.rowEnd+1, 1):
+			for c in range(self.colStart, self.colEnd+1, 1):
+				if self.board[r][c] != "wp" and self.board[r][c] != "bp":
+					self.board[r][c] = "--"
+
 	def makeMove(self, move):
+		if self.board[move.endRow][move.endCol] != "--":
+			self.boom(move.endRow, move.endCol)
+			self.board[move.endRow][move.endCol] = "--"
+		else:
+			self.board[move.endRow][move.endCol] = move.pieceMoved
 		self.board[move.startRow][move.startCol] = "--"
-		self.board[move.endRow][move.endCol] = move.pieceMoved
 		self.moveLog.append(move)
-		self.whiteToMove = not self.whiteToMove #TODO: Add atomic chess rules
+		self.whiteToMove = not self.whiteToMove
+
+
 
 class Move():
 
