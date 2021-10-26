@@ -38,16 +38,23 @@ class GameState():
 
 	def makeMove(self, move):
 		if self.board[move.startRow][move.startCol] != "--":
-			if self.board[move.endRow][move.endCol] != "--":
+			if self.board[move.endRow][move.endCol] != "--": #if you take any piece, everything but pawns nearby explodes
 				self.boom(move.endRow, move.endCol)
 				self.board[move.endRow][move.endCol] = "--"
 			else:
-				self.board[move.endRow][move.endCol] = move.pieceMoved
+				self.board[move.endRow][move.endCol] = move.pieceMoved #if not, just move the piece
 			self.board[move.startRow][move.startCol] = "--"
 			self.moveLog.append(move)
 			self.whiteToMove = not self.whiteToMove
 
-
+	def undoMove(self):
+		if len(self.moveLog) != 0:
+			move = self.moveLog.pop()
+			self.board[move.startRow][move.startCol] = move.pieceMoved #move the moved piece back
+			self.boomCheck(move.endRow, move.endCol)
+			for r in range(self.rowStart, self.rowEnd+1, 1):
+				for c in range(self.colStart, self.colEnd+1, 1):
+					self.board[r][c] = move.piecesCaptured[r-self.rowStart][c-self.colStart] #return the taken/exploded pieces on the board
 
 class Move():
 
@@ -59,15 +66,21 @@ class Move():
 	colsToFiles = {v: k for k, v in filesToCols.items()}
 
 	def __init__ (self, startSq, endSq, board):
+		self.piecesCaptured = [["--", "--", "--"], ["--", "--", "--"], ["--", "--", "--"],]
 		self.startRow = startSq[0]
 		self.startCol = startSq[1]
 		self.endRow = endSq[0]
 		self.endCol = endSq[1]
+		GameState.boomCheck(GameState, self.endRow, self.endCol)
+		for r in range(GameState.rowStart, GameState.rowEnd+1, 1):
+			for c in range(GameState.colStart, GameState.colEnd+1, 1):
+				self.piecesCaptured[r-GameState.rowStart][c-GameState.colStart] = board[r][c] #neighbor check
 		self.pieceMoved = board[self.startRow][self.startCol]
-		self.pieceCaptured = board[self.endRow][self.endCol]
+		
+		
 
 	def getChessNotation(self):
-		return self.getRankFile(self.startRow, self.startCol) + self.getRankFile(self.endRow, self.endCol)
+		return self.getRankFile(self.startRow, self.startCol) + self.getRankFile(self.endRow, self.endCol) #more human-readable noation (e.g. e2e4)
 
 	def getRankFile(self, r, c):
 		return self.colsToFiles[c] + self.rowsToRanks[r]

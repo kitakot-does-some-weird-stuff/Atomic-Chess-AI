@@ -1,3 +1,4 @@
+#!/usr/bin/python3
 import pygame
 from atomchess.constants import *
 from atomchess import engine
@@ -38,9 +39,15 @@ def main():
 				if len(playerClicks) == 2:
 					move = engine.Move(playerClicks[0], playerClicks[1], gs.board) #click #2
 					print(move.getChessNotation())
+					print(move.piecesCaptured)
 					gs.makeMove(move)
 					sqSelected = ()
 					playerClicks = []
+
+			elif event.type == pygame.KEYDOWN: #undo move by pressing z
+				if event.key == pygame.K_z:
+					gs.undoMove()
+
 		drawGameState(WIN, gs, sqSelected)
 		pygame.display.update()
 
