@@ -12,6 +12,9 @@ class GameState():
 			["--", "--", "--", "--", "--", "--", "--", "--"], #K = King
 			["wp", "wp", "wp", "wp", "wp", "wp", "wp", "wp"], #w = White
 			["wR", "wN", "wB", "wQ", "wK", "wB", "wN", "wR"]] #b = Black
+		self.moveFunctions = {'p': self.getPawnMoves, 'R': self.getRookMoves, 'N': self.getKnightMoves,
+							  'B': self.getBishopMoves, 'Q': self.getQueenMoves, 'K': self.getKingMoves} 
+
 		self.whiteToMove = True
 		self.moveLog = []
 
@@ -55,6 +58,61 @@ class GameState():
 			for r in range(self.rowStart, self.rowEnd+1, 1):
 				for c in range(self.colStart, self.colEnd+1, 1):
 					self.board[r][c] = move.piecesCaptured[r-self.rowStart][c-self.colStart] #return the taken/exploded pieces on the board
+			self.whiteToMove = not self.whiteToMove
+
+	def getValidMoves(self):
+		return self.getAllPossibleMoves() #idc about checks yet
+
+	def getAllPossibleMoves(self):
+		moves = []
+		for r in range(len(self.board)):
+			for c in range(len(self.board[r])):
+				turn = self.board[r][c][0]
+				if (turn == 'w' and self.whiteToMove) or (turn == 'b' and not self.whiteToMove):
+					piece = self.board[r][c][1]
+					self.moveFunctions[piece](r, c, moves) #calling all piece type functions(will add the rest l8er)
+
+		return moves
+
+	def getPawnMoves(self, r, c, moves):
+		if self.whiteToMove: #white pawn moves
+			if self.board[r-1][c] == '--': #1 sqare pawn advance
+				moves.append(Move((r, c), (r-1, c), self.board))
+				if r == 6 and self.board[r-2][c] == '--': #2 square pawn advance
+					moves.append(Move((r,c), (r-2, c), self.board))
+			if c-1 >= 0:
+				if self.board[r-1][c-1][0] == 'b': #theres enemy to capture on the left
+					moves.append(Move((r, c), (r-1, c-1), self.board))
+			if c+1 <= 7:
+				if self.board[r-1][c+1][0] == 'b': #same on the right
+					moves.append(Move((r, c), (r-1, c+1), self.board))
+
+		if not self.whiteToMove: #black pawn moves
+			if self.board[r+1][c] == '--': #1 sqare pawn advance
+				moves.append(Move((r, c), (r+1, c), self.board))
+				if r == 1 and self.board[r+2][c] == '--': #2 square pawn advance
+					moves.append(Move((r,c), (r+2, c), self.board))
+			if c-1 >= 0:
+				if self.board[r+1][c-1][0] == 'w': #theres enemy to capture on the left
+					moves.append(Move((r, c), (r+1, c-1), self.board))
+			if c+1 <= 7:
+				if self.board[r+1][c+1][0] == 'w': #same on the right
+					moves.append(Move((r, c), (r+1, c+1), self.board))			
+
+	def getRookMoves(self, r, c, moves):
+		pass
+
+	def getKnightMoves(self, r, c, moves):
+		pass
+		
+	def getBishopMoves(self, r, c, moves):
+		pass
+		
+	def getQueenMoves(self, r, c, moves):
+		pass
+		
+	def getKingMoves(self, r, c, moves):
+		pass						
 
 class Move():
 
@@ -76,8 +134,13 @@ class Move():
 			for c in range(GameState.colStart, GameState.colEnd+1, 1):
 				self.piecesCaptured[r-GameState.rowStart][c-GameState.colStart] = board[r][c] #neighbor check
 		self.pieceMoved = board[self.startRow][self.startCol]
-		
-		
+		self.moveID = self.startRow * 1000 + self.startCol * 100 + self.endRow * 10 + self.endCol
+		print(self.moveID)
+
+	def __eq__(self, other):
+		if isinstance(other, Move):
+			return self.moveID == other.moveID
+		return False
 
 	def getChessNotation(self):
 		return self.getRankFile(self.startRow, self.startCol) + self.getRankFile(self.endRow, self.endCol) #more human-readable noation (e.g. e2e4)

@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python3 for linux users
 import pygame
 from atomchess.constants import *
 from atomchess import engine
@@ -16,6 +16,9 @@ def loadImages():
 def main():
 	clock = pygame.time.Clock()
 	gs = engine.GameState()
+	validMoves = gs.getValidMoves()
+	moveMade = False
+
 	loadImages()
 	run = True
 	sqSelected = () #no square
@@ -30,7 +33,7 @@ def main():
 				location = pygame.mouse.get_pos() #xy
 				col = location[0]//SQUARE_SIZE
 				row = location[1]//SQUARE_SIZE
-				if sqSelected == (row, col):
+				if (sqSelected == (row, col)) or (gs.board[row][col] == '--' and sqSelected == ()):
 					sqSelected = () #deselect
 					playerClicks = []
 				else:
@@ -39,15 +42,21 @@ def main():
 				if len(playerClicks) == 2:
 					move = engine.Move(playerClicks[0], playerClicks[1], gs.board) #click #2
 					print(move.getChessNotation())
-					print(move.piecesCaptured)
-					gs.makeMove(move)
+					if move in validMoves:
+						gs.makeMove(move)
+						moveMade = True
 					sqSelected = ()
 					playerClicks = []
 
 			elif event.type == pygame.KEYDOWN: #undo move by pressing z
 				if event.key == pygame.K_z:
 					gs.undoMove()
+					validMoves = gs.getValidMoves()
+					moveMade = True
 
+		if moveMade:
+			validMoves = gs.getValidMoves()
+			moveMade = False
 		drawGameState(WIN, gs, sqSelected)
 		pygame.display.update()
 
@@ -56,7 +65,6 @@ def main():
 def drawGameState(screen, gs, sqSelected):
 	drawBoard(screen, gs.board)
 	drawPieces(screen, gs.board, sqSelected)
-
 
 def drawBoard(screen, board):
 	for r in range(ROWS):
@@ -72,7 +80,6 @@ def drawPieces(screen, board, sqSelected):
 				screen.blit(IMAGES[piece], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))				
 				if sqSelected == (r, c):
 					highlightSquare(screen, r, c, SQUARE_SIZE)
-
 
 def highlightSquare(screen, r, c, size):
 	s = pygame.Surface((size, size))
