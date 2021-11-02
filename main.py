@@ -45,8 +45,10 @@ def main():
 					if move in validMoves:
 						gs.makeMove(move)
 						moveMade = True
-					sqSelected = ()
-					playerClicks = []
+						sqSelected = ()
+						playerClicks = []
+					else:
+						playerClicks = [sqSelected]
 
 			elif event.type == pygame.KEYDOWN: #undo move by pressing z
 				if event.key == pygame.K_z:
@@ -64,7 +66,7 @@ def main():
 
 def drawGameState(screen, gs, sqSelected):
 	drawBoard(screen, gs.board)
-	drawPieces(screen, gs.board, sqSelected)
+	drawPieces(screen, gs.board, sqSelected, gs)
 
 def drawBoard(screen, board):
 	for r in range(ROWS):
@@ -72,13 +74,13 @@ def drawBoard(screen, board):
 			color = COLORS[((r+c) % 2)]
 			pygame.draw.rect(screen, color, (c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
-def drawPieces(screen, board, sqSelected):
+def drawPieces(screen, board, sqSelected, gs):
 	for r in range(ROWS):
 		for c in range(COLS):
 			piece = board[r][c]
 			if piece != "--":
 				screen.blit(IMAGES[piece], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))				
-				if sqSelected == (r, c):
+				if sqSelected == (r, c) and ((board[r][c][0] == 'w' and gs.whiteToMove) or (board[r][c][0] == 'b' and not gs.whiteToMove)):
 					highlightSquare(screen, r, c, SQUARE_SIZE)
 
 def highlightSquare(screen, r, c, size):

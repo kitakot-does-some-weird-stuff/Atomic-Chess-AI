@@ -74,7 +74,7 @@ class GameState():
 
 		return moves
 
-	def getPawnMoves(self, r, c, moves):
+	def getPawnMoves(self, r, c, moves): #TODO: add promoting and en passant
 		if self.whiteToMove: #white pawn moves
 			if self.board[r-1][c] == '--': #1 sqare pawn advance
 				moves.append(Move((r, c), (r-1, c), self.board))
@@ -87,7 +87,7 @@ class GameState():
 				if self.board[r-1][c+1][0] == 'b': #same on the right
 					moves.append(Move((r, c), (r-1, c+1), self.board))
 
-		if not self.whiteToMove: #black pawn moves
+		else: #black pawn moves
 			if self.board[r+1][c] == '--': #1 sqare pawn advance
 				moves.append(Move((r, c), (r+1, c), self.board))
 				if r == 1 and self.board[r+2][c] == '--': #2 square pawn advance
@@ -100,19 +100,68 @@ class GameState():
 					moves.append(Move((r, c), (r+1, c+1), self.board))			
 
 	def getRookMoves(self, r, c, moves):
-		pass
+		directions = ((-1, 0), (0, -1), (1, 0), (0, 1))
+		enemyColor = 'b' if self.whiteToMove else 'w'
+		for d in directions:
+			for i in range(1, 8):
+				endRow = r + d[0] * i
+				endCol = c + d[1] * i
+				if 0 <= endRow < 8 and 0 <= endCol < 8: #checking if piece goes off the board
+					endPiece = self.board[endRow][endCol]
+					if endPiece == '--': #empty tile (good)
+						moves.append(Move((r, c), (endRow, endCol), self.board))
+					elif endPiece[0] == enemyColor: #enemy piece (also good)
+						moves.append(Move((r, c), (endRow, endCol), self.board))
+						break
+					else: #friendly piece (not good)
+						break
+				else: #off board
+					break
 
 	def getKnightMoves(self, r, c, moves):
-		pass
+		knightMoves = ((-2, -1), (-2, 1), (-1, -2), (-1, 2), (1, -2), (1, 2), (2, -1), (2, 1))
+		comradeColor = 'w' if self.whiteToMove else 'b'
+		for m in knightMoves:
+			endRow = r + m[0]
+			endCol = c + m[1]
+			if 0 <= endRow < 8 and 0 <= endCol < 8: #checking if piece goes off the board
+				endPiece = self.board[endRow][endCol]
+				if endPiece[0] != comradeColor: #not the same color (empty or enemy)
+					moves.append(Move((r, c), (endRow, endCol), self.board))
+
 		
 	def getBishopMoves(self, r, c, moves):
-		pass
+		directions = ((-1, -1), (-1, 1), (1, -1), (1, 1))
+		enemyColor = 'b' if self.whiteToMove else 'w'
+		for d in directions:
+			for i in range(1, 8):
+				endRow = r + d[0] * i
+				endCol = c + d[1] * i
+				if 0 <= endRow < 8 and 0 <= endCol < 8: #checking if piece goes off the board
+					endPiece = self.board[endRow][endCol]
+					if endPiece == '--': #empty tile (good)
+						moves.append(Move((r, c), (endRow, endCol), self.board))
+					elif endPiece[0] == enemyColor: #enemy piece (also good)
+						moves.append(Move((r, c), (endRow, endCol), self.board))
+						break
+					else: #friendly piece (not good)
+						break
+				else: #off board
+					break
 		
 	def getQueenMoves(self, r, c, moves):
-		pass
+		self.getRookMoves(r, c, moves)
+		self.getBishopMoves(r, c, moves)
 		
-	def getKingMoves(self, r, c, moves):
-		pass						
+	def getKingMoves(self, r, c, moves): #TODO: add checks and castling
+		kingMoves = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+		for i in range(8):
+			endRow = r + kingMoves[i][0]
+			endCol = c + kingMoves[i][1]
+			if 0 <= endRow < 8 and 0 <= endCol < 8:
+				endPiece = self.board[endRow][endCol]
+				if endPiece == '--': #King cannot capture anyone cuz he would be also exploded which will result in a loss
+					moves.append(Move((r, c), (endRow, endCol), self.board))				
 
 class Move():
 
