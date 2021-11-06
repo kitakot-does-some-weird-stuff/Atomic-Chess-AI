@@ -100,7 +100,7 @@ class GameState():
 							break
 				for i in range(len(moves)-1, -1, -1):
 					if moves[i].pieceMoved[1] != 'K':
-						if not (moves[i].endRow, moves[i].endCol) in validSquares and self.kingVulnerable(moves[i].endRow, moves[i].endCol): #move doesnt block check or capture piece ALSO i should add the atomic's way to avoid check
+						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol): #move doesnt block check or capture piece ALSO i should add the atomic's way to avoid check
 							moves.remove(moves[i])
 			else: #double check
 				self.getKingMoves(kingRow, kingCol, moves)
@@ -114,11 +114,11 @@ class GameState():
 		self.boomCheck(r, c)
 		for r1 in range(self.rowStart, self.rowEnd+1, 1):
 			for c1 in range(self.colStart, self.colEnd+1, 1):
-				if (self.board[r1][c1] == "wK" and allyColor == 'w') or (self.board[r1][c1] == "wK" and allyColor == 'b'): #frienly king (not good)
+				if (self.board[r1][c1] == "wK" and allyColor == 'w') or (self.board[r1][c1] == "bK" and allyColor == 'b'): #frienly king (not good)
 					return False
 				elif (self.board[r1][c1] == "wK" and allyColor == 'b') or (self.board[r1][c1] == "bK" and allyColor == 'w'): #enemy king (good)
 					return True
-				return False
+		return False
 
 
 	def checkForPinsAndChecks(self):
