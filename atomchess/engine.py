@@ -100,10 +100,13 @@ class GameState():
 							break
 				for i in range(len(moves)-1, -1, -1):
 					if moves[i].pieceMoved[1] != 'K':
-						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol): #move doesnt block check or capture piece ALSO i should add the atomic's way to avoid check
+						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol): #move doesnt block check or capture piece 
 							moves.remove(moves[i])
 			else: #double check
-				self.getKingMoves(kingRow, kingCol, moves)
+				moves = self.getAllPossibleMoves()
+				for i in range(len(moves)-1, -1, -1):
+					if moves[i].pieceMoved[1] != 'K' and not self.kingVulnerable(moves[i].endRow, moves[i].endCol): 
+							moves.remove(moves[i])
 		else: #not in check
 			moves = self.getAllPossibleMoves()
 
