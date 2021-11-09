@@ -1,7 +1,10 @@
 #!/usr/bin/python3 for linux users
 import pygame
-from atomchess.constants import *
+from atomchess.config import *
 from atomchess import engine
+
+ROWS, COLS = 8, 8
+SQUARE_SIZE = WIDTH//COLS
 
 FPS = 15
 WIN = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -42,12 +45,13 @@ def main():
 				if len(playerClicks) == 2:
 					move = engine.Move(playerClicks[0], playerClicks[1], gs.board) #click #2
 					print(move.getChessNotation())
-					if move in validMoves:
-						gs.makeMove(move)
-						moveMade = True
-						sqSelected = ()
-						playerClicks = []
-					else:
+					for i in range(len(validMoves)):
+						if move == validMoves[i]:
+							gs.makeMove(validMoves[i])
+							moveMade = True
+							sqSelected = ()
+							playerClicks = []
+					if not moveMade:
 						playerClicks = [sqSelected]
 
 			elif event.type == pygame.KEYDOWN: #undo move by pressing z
