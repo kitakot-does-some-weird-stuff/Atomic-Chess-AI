@@ -63,35 +63,43 @@ def main():
 		if moveMade:
 			validMoves = gs.getValidMoves()
 			moveMade = False
-		drawGameState(WIN, gs, sqSelected)
+		drawGameState(WIN, gs, validMoves, sqSelected)
 		pygame.display.update()
 
 	pygame.quit()
 
-def drawGameState(screen, gs, sqSelected):
-	drawBoard(screen, gs.board)
-	drawPieces(screen, gs.board, sqSelected, gs)
+def drawGameState(screen, gs, validMoves, sqSelected):
+	drawBoard(screen)
+	highlightSquares(screen, gs, validMoves, sqSelected)
+	drawPieces(screen, gs.board)
+	
 
-def drawBoard(screen, board):
+def drawBoard(screen):
 	for r in range(ROWS):
 		for c in range(COLS):
-			color = COLORS[((r+c) % 2)]
+			color = BOARD_COLORS[((r+c) % 2)]
 			pygame.draw.rect(screen, color, (c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
-def drawPieces(screen, board, sqSelected, gs):
+def drawPieces(screen, board):
 	for r in range(ROWS):
 		for c in range(COLS):
 			piece = board[r][c]
 			if piece != "--":
 				screen.blit(IMAGES[piece], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))				
-				if sqSelected == (r, c) and ((board[r][c][0] == 'w' and gs.whiteToMove) or (board[r][c][0] == 'b' and not gs.whiteToMove)):
-					highlightSquare(screen, r, c, SQUARE_SIZE)
 
-def highlightSquare(screen, r, c, size):
-	s = pygame.Surface((size, size))
-	s.set_alpha(128)
-	s.fill((255, 255, 255))
-	screen.blit(s, (c*size, r*size)) #Highlighting selected piece
+def highlightSquares(screen, gs, validMoves, sqSelected):
+	if sqSelected != ():
+		r, c = sqSelected
+		if gs.board[r][c][0] == ('w' if gs.whiteToMove else 'b'):
+			s = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE))
+			s.set_alpha(HIGHLIGHT_ALPHA)
+			s.fill(HIGHLIGHT_SQ_COLOR)
+			screen.blit(s, (c*SQUARE_SIZE, r*SQUARE_SIZE)) #Highlighting selected piece
+
+			s.fill(HIGHLIGHT_MOVES_COLOR)
+			for move in validMoves:
+				if move.startRow == r and move.startCol == c:
+					screen.blit(s, (move.endCol*SQUARE_SIZE, move.endRow*SQUARE_SIZE))
 			
 if __name__ == "__main__":
 	main()
