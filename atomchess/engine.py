@@ -130,6 +130,7 @@ class GameState():
 			self.currentCastlingRight.bqs = False			
 
 	def getValidMoves(self):
+		allyColor = 'w' if self.whiteToMove else 'b'
 		tempEnpassantPossible = self.enpassantPossible
 		moves = []
 		self.inCheck, self.pins, self.checks = self.checkForPinsAndChecks()
@@ -157,15 +158,18 @@ class GameState():
 							break
 				for i in range(len(moves)-1, -1, -1):
 					if moves[i].pieceMoved[1] != 'K':
-						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol): #move doesnt block check or capture piece 
+						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) or (self.board[moves[i].endRow][moves[i].endCol] != '--' and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): #move doesnt block check or capture piece 
 							moves.remove(moves[i])
 			else: #double check
 				moves = self.getAllPossibleMoves()
 				for i in range(len(moves)-1, -1, -1):
-					if moves[i].pieceMoved[1] != 'K' and not self.kingVulnerable(moves[i].endRow, moves[i].endCol): 
+					if moves[i].pieceMoved[1] != 'K' and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) or (self.board[moves[i].endRow][moves[i].endCol] != '--' and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): 
 							moves.remove(moves[i])
 		else: #not in check
 			moves = self.getAllPossibleMoves()
+			for i in range(len(moves)-1, -1, -1):
+					if self.board[moves[i].endRow][moves[i].endCol] != '--' and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor): #you cant explode your own king
+							moves.remove(moves[i])
 
 		self.enpassantPossible = tempEnpassantPossible
 
@@ -181,6 +185,8 @@ class GameState():
 		return moves
 
 	def kingVulnerable(self, r, c):
+		if self.board[r][c] == '--':
+			return False
 		allyColor = 'w' if self.whiteToMove else 'b'
 		self.boomCheck(r, c)
 		for r1 in range(self.rowStart, self.rowEnd+1, 1):
@@ -236,9 +242,10 @@ class GameState():
 						   (i == 1 and type == 'p' and ((enemyColor == 'w' and 6 <= j <= 7) or (enemyColor == 'b' and 4 <= j <= 5))) or \
 						   (type == 'Q'):
 							if possiblePin == (): #no piece blocking, check
-								inCheck = True
-								checks.append((endRow, endCol, d[0], d[1]))
-								break
+								if not self.KingNear(startRow, startCol, enemyColor):
+									inCheck = True
+									checks.append((endRow, endCol, d[0], d[1]))
+									break
 							else: #piece blocking, pin
 								pins.append(possiblePin)
 								break
@@ -252,10 +259,20 @@ class GameState():
 			endCol = startCol + m[1]
 			if 0 <= endRow < 8 and 0 <= endCol < 8:
 				endPiece = self.board[endRow][endCol]
-				if endPiece[0] == enemyColor and endPiece[1] == 'N': #enemy knight attacking the king
+				if endPiece[0] == enemyColor and endPiece[1] == 'N' and not self.KingNear(startRow, startCol, enemyColor): #enemy knight attacking the king
 					inCheck = True
 					checks.append((endRow, endCol, m[0], m[1]))
-		return inCheck, pins, checks 	
+		return inCheck, pins, checks 
+
+	def KingNear(self, r, c, color):
+		self.boomCheck(r, c)
+		for r1 in range(self.rowStart, self.rowEnd+1, 1):
+			for c1 in range(self.colStart, self.colEnd+1, 1):
+				if (self.board[r1][c1] == "wK" and color == 'w') or (self.board[r1][c1] == "bK" and color == 'b'): 
+					return True
+		return False
+
+
 
 	def squareUnderAttack(self, r, c): #bruh i just copied and modified self.checkForPinsAndChecks()
 		underAttack = False	
@@ -449,7 +466,7 @@ class GameState():
 		self.getRookMoves(r, c, moves)
 		self.getBishopMoves(r, c, moves)
 		
-	def getKingMoves(self, r, c, moves): #TODO: add castling
+	def getKingMoves(self, r, c, moves):
 		rowMoves = (-1, -1, -1, 0, 0, 1, 1, 1)
 		colMoves = (-1, 0, 1, -1, 1, -1, 0, 1)
 		allyColor = 'w' if self.whiteToMove else 'b'
@@ -484,7 +501,6 @@ class GameState():
 		if self.board[r][c+1] == '--' and self.board[r][c+2] == '--':
 			if not self.squareUnderAttack(r, c+1) and not self.squareUnderAttack(r, c+2):
 				moves.append(Move((r, c), (r, c+2), self.board, isCastleMove=True))
-
 
 	def getQueensideCastleMoves(self, r, c, moves):
 		if self.board[r][c-1] == '--' and self.board[r][c-2] == '--' and self.board[r][c-3] == '--':
