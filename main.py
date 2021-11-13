@@ -4,12 +4,14 @@ from atomchess.config import *
 from atomchess import engine
 
 ROWS, COLS = 8, 8
-SQUARE_SIZE = WIDTH//COLS
+SQUARE_SIZE = width//COLS
 
-FPS = 15
-WIN = pygame.display.set_mode((WIDTH, HEIGHT))
+FPS = 60
+WIN = pygame.display.set_mode((width, height))
 IMAGES = {}
 pygame.display.set_caption("Bruh")
+
+pygame.init()
 
 def loadImages():
 	pieces = ["wp", "wR", "wN", "wB", "wQ", "wK", "bp", "bR", "bN", "bB", "bQ", "bK"]
@@ -21,63 +23,99 @@ def main():
 	gs = engine.GameState()
 	validMoves = gs.getValidMoves()
 	moveMade = False
-
+	animate = False
 	loadImages()
 	run = True
 	sqSelected = () #no square
 	playerClicks = []
+	gameOver = False
 	while run:
-		clock.tick(FPS)
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
 				run = False
 
 			elif event.type == pygame.MOUSEBUTTONDOWN:
-				location = pygame.mouse.get_pos() #xy
-				col = location[0]//SQUARE_SIZE
-				row = location[1]//SQUARE_SIZE
-				if (sqSelected == (row, col)) or (gs.board[row][col] == '--' and sqSelected == ()):
-					sqSelected = () #deselect
-					playerClicks = []
-				else:
-					sqSelected = (row, col) #click #1
-					playerClicks.append(sqSelected)
-				if len(playerClicks) == 2:
-					move = engine.Move(playerClicks[0], playerClicks[1], gs.board) #click #2
-					print(move.getChessNotation())
-					for i in range(len(validMoves)):
-						if move == validMoves[i]:
-							gs.makeMove(validMoves[i])
-							moveMade = True
-							sqSelected = ()
-							playerClicks = []
-					if not moveMade:
-						playerClicks = [sqSelected]
+				if not gameOver:
+					location = pygame.mouse.get_pos() #xy
+					col = location[0]//SQUARE_SIZE
+					row = location[1]//SQUARE_SIZE
+					if (sqSelected == (row, col)) or (gs.board[row][col] == '--' and sqSelected == ()):
+						sqSelected = () #deselect
+						playerClicks = []
+					else:
+						sqSelected = (row, col) #click #1
+						playerClicks.append(sqSelected)
+					if len(playerClicks) == 2:
+						move = engine.Move(playerClicks[0], playerClicks[1], gs.board) #click #2
+						print(move.getChessNotation())
+						for i in range(len(validMoves)):
+							if move == validMoves[i]:
+								gs.makeMove(validMoves[i])
+								playerClicks = []
+								moveMade = True
+								animate = True
+								sqSelected = ()							
+						if not moveMade:
+							playerClicks = [sqSelected]
 
 			elif event.type == pygame.KEYDOWN: #undo move by pressing z
 				if event.key == pygame.K_z:
 					gs.undoMove()
+					gameOver = False
+					gs.checkmate = False
+					gs.stalemate = False
 					validMoves = gs.getValidMoves()
 					moveMade = True
+					animate = False
+				if event.key == pygame.K_r: #reset by pressing r
+					gs = engine.GameState()
+					validMoves = gs.getValidMoves()
+					sqSelected = ()
+					playerClicks = []
+					gameOver = False
+					moveMade = False
+					animate = False
 
 		if moveMade:
+			if animate:
+				animateMove(gs.moveLog[-1], WIN, gs.board, clock)
 			validMoves = gs.getValidMoves()
 			moveMade = False
 		drawGameState(WIN, gs, validMoves, sqSelected)
+		if gs.checkmate:
+			gameOver = True
+			if gs.whiteToMove:
+				if gs.kingsExist:
+					drawText(WIN, 'Black wins by explosion!')
+				else:
+					drawText(WIN, 'Black wins by checkmate!')
+			else:
+				if gs.kingsExist:
+					drawText(WIN, 'White wins by explosion!')
+				else:
+					drawText(WIN, 'White wins by checkmate!')
+		elif gs.stalemate:
+			drawText(WIN, 'Stalemate!')					
+
 		pygame.display.update()
+		clock.tick(FPS)
+
 
 	pygame.quit()
 
 def drawGameState(screen, gs, validMoves, sqSelected):
 	drawBoard(screen)
-	highlightSquares(screen, gs, validMoves, sqSelected)
+	highlightSquares(screen, gs, validMoves, sqSelected)	
 	drawPieces(screen, gs.board)
+
 	
 
 def drawBoard(screen):
+	global colors
+	colors = boardColors
 	for r in range(ROWS):
 		for c in range(COLS):
-			color = BOARD_COLORS[((r+c) % 2)]
+			color = colors[((r+c) % 2)]		
 			pygame.draw.rect(screen, color, (c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
 def drawPieces(screen, board):
@@ -92,14 +130,40 @@ def highlightSquares(screen, gs, validMoves, sqSelected):
 		r, c = sqSelected
 		if gs.board[r][c][0] == ('w' if gs.whiteToMove else 'b'):
 			s = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE))
-			s.set_alpha(HIGHLIGHT_ALPHA)
-			s.fill(HIGHLIGHT_SQ_COLOR)
+			s.set_alpha(highlightAlpha)
+			s.fill(highlightSqColor)
 			screen.blit(s, (c*SQUARE_SIZE, r*SQUARE_SIZE)) #Highlighting selected piece
 
-			s.fill(HIGHLIGHT_MOVES_COLOR)
+			s.fill(highlightMovesColor)
 			for move in validMoves:
 				if move.startRow == r and move.startCol == c:
 					screen.blit(s, (move.endCol*SQUARE_SIZE, move.endRow*SQUARE_SIZE))
+
+def animateMove(move, screen, board, clock):
+	global colors
+	dR = move.endRow - move.startRow
+	dC = move.endCol - move.startCol
+	framesPerSquare = animationSpeed
+	frameCount = (abs(dR) + abs(dC)) * framesPerSquare
+	for frame in range(frameCount + 1):
+		r, c = (move.startRow + dR*frame/frameCount, move.startCol + dC*frame/frameCount)
+		drawBoard(screen)
+		drawPieces(screen, board)
+		color = colors[(move.endRow + move.endCol) % 2]
+		endSquare = pygame.Rect(move.endCol*SQUARE_SIZE, move.endRow*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE)
+		pygame.draw.rect(screen, color, endSquare)
+		screen.blit(IMAGES[move.pieceMoved], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+		pygame.display.update()
+		clock.tick(FPS)
+
+def drawText(screen, text):
+	font = pygame.font.SysFont("comicsansms", 32, True, False)
+	textObject = font.render(text, 0, (190, 190, 190))
+	textLocation = pygame.Rect(0, 0, width, height).move(width/2 - textObject.get_width()/2, height/2 - textObject.get_height()/2)
+	screen.blit(textObject, textLocation)
+	textObject = font.render(text, 0, (0, 0, 0))
+	screen.blit(textObject, textLocation.move(2, 2))		
+
 			
 if __name__ == "__main__":
 	main()

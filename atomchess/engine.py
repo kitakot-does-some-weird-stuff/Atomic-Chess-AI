@@ -1,10 +1,17 @@
 import pygame
 import copy
-from .config import BOARD
 
 class GameState():
 	def __init__(self):
-		self.board = BOARD
+		self.board = [ #initial position
+		["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"], #p = Pawn
+		["bp", "bp", "bp", "bp", "bp", "bp", "bp", "bp"], #R = Rook
+		["--", "--", "--", "--", "--", "--", "--", "--"], #N = Knight
+		["--", "--", "--", "--", "--", "--", "--", "--"], #B = Bishop
+		["--", "--", "--", "--", "--", "--", "--", "--"], #Q = Queen
+		["--", "--", "--", "--", "--", "--", "--", "--"], #K = King
+		["wp", "wp", "wp", "wp", "wp", "wp", "wp", "wp"], #w = White
+		["wR", "wN", "wB", "wQ", "wK", "wB", "wN", "wR"]] #b = Black
 		self.moveFunctions = {'p': self.getPawnMoves, 'R': self.getRookMoves, 'N': self.getKnightMoves,
 							  'B': self.getBishopMoves, 'Q': self.getQueenMoves, 'K': self.getKingMoves} 
 
