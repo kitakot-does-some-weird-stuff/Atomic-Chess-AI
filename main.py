@@ -9,7 +9,7 @@ SQUARE_SIZE = width//COLS
 FPS = 60
 WIN = pygame.display.set_mode((width, height))
 IMAGES = {}
-pygame.display.set_caption("Atomic Chess AI (Radnom Move Generator)")
+pygame.display.set_caption("ACAI (Not random but still dumb)")
 
 pygame.init()
 
@@ -78,31 +78,29 @@ def main():
 					gameOver = False
 					moveMade = False
 					animate = False
+					humanTurn = (gs.whiteToMove and playerOne) or (not gs.whiteToMove and playerTwo)
 
 		if not gameOver and not humanTurn:
-			aiMove = ai.findRandomMove(validMoves)
+			aiMove = ai.findBestMove(gs, validMoves)
+			if aiMove == None:
+				aiMove = ai.findRandomMove(validMoves)
 			gs.makeMove(aiMove)
 			moveMade = True
-			animate = True			
+			animate = True				
 
 		if moveMade:
 			if animate:
 				animateMove(gs.moveLog[-1], WIN, gs.board, clock)
 			validMoves = gs.getValidMoves()
 			moveMade = False
+			pygame.display.set_caption(f"ACAI (Not random but still dumb) (Score: {ai.scoreMaterial(gs.board)})")
 		drawGameState(WIN, gs, validMoves, sqSelected)
 		if gs.checkmate:
 			gameOver = True
 			if gs.whiteToMove:
-				drawText(WIN, 'Black wins by checkmate!')
+				drawText(WIN, 'Black wins!')
 			else:
-				drawText(WIN, 'White wins by checkmate!')
-		elif gs.kingBoomed:
-			gameOver = True
-			if gs.whiteToMove:
-				drawText(WIN, 'Black wins by explosion!')
-			else:
-				drawText(WIN, 'White wins by explosion!')		
+				drawText(WIN, 'White wins!')
 		elif gs.stalemate:
 			gameOver = True
 			drawText(WIN, 'Stalemate!')

@@ -24,7 +24,6 @@ class GameState():
 		self.checks = []
 		self.checkmate = False
 		self.stalemate = False
-		self.kingBoomed = False
 		self.enpassantPossible = () #coords for the square where en passant is possible
 		self.currentCastlingRight = CastleRights(True, True, True, True)
 		self.castleRightsLog = [CastleRights(self.currentCastlingRight.wks, self.currentCastlingRight.bks,
@@ -65,7 +64,7 @@ class GameState():
 		elif move.pieceMoved == 'bK':
 			self.blackKingLocation = (move.endRow, move.endCol)
 
-		if move.isPawnPromotion: #pawn promotion to a queen
+		if move.isPawnPromotion and move.startCol == move.endCol: #pawn promotion to a queen
 			self.board[move.endRow][move.endCol] = move.pieceMoved[0] + 'Q'
 
 		if move.isEnpassantMove: #en passant
@@ -183,7 +182,7 @@ class GameState():
 
 		if not self.kingsExist(): #game over by king explosion
 			moves = []
-			self.kingBoomed = True
+			self.checkmate = True
 			
 		if len(moves) == 0: #game over by checkmate or stalemate
 			if self.inCheck:
