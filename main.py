@@ -1,4 +1,4 @@
-#!/usr/bin/python3 for linux users
+#!/usr/bin/python3
 import pygame
 from atomchess.config import *
 from atomchess import engine, ai
