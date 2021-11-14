@@ -24,6 +24,7 @@ class GameState():
 		self.checks = []
 		self.checkmate = False
 		self.stalemate = False
+		self.kingBoomed = False
 		self.enpassantPossible = () #coords for the square where en passant is possible
 		self.currentCastlingRight = CastleRights(True, True, True, True)
 		self.castleRightsLog = [CastleRights(self.currentCastlingRight.wks, self.currentCastlingRight.bks,
@@ -180,15 +181,17 @@ class GameState():
 
 		self.enpassantPossible = tempEnpassantPossible
 
+		if not self.kingsExist(): #game over by king explosion
+			moves = []
+			self.kingBoomed = True
+			
 		if len(moves) == 0: #game over by checkmate or stalemate
 			if self.inCheck:
 				self.checkmate = True
 			else:
 				self.stalemate = True
 
-		if not self.kingsExist(): #game over by king explosion
-			moves = []
-			self.checkmate = True		
+				
 		return moves
 
 	def kingVulnerable(self, r, c):
@@ -210,9 +213,9 @@ class GameState():
 			for c in range(len(self.board[r])):
 				if self.board[r][c] == 'wK' or self.board[r][c] == 'bK':
 					numOfKings += 1
-		if numOfKings == 2:
-			return True
-		return False				
+		if numOfKings != 2:
+			return False
+		return True				
 
 	def checkForPinsAndChecks(self):
 		pins = []
@@ -278,8 +281,6 @@ class GameState():
 				if (self.board[r1][c1] == "wK" and color == 'w') or (self.board[r1][c1] == "bK" and color == 'b'): 
 					return True
 		return False
-
-
 
 	def squareUnderAttack(self, r, c): #bruh i just copied and modified self.checkForPinsAndChecks()
 		underAttack = False	

@@ -1,7 +1,7 @@
 #!/usr/bin/python3 for linux users
 import pygame
 from atomchess.config import *
-from atomchess import engine
+from atomchess import engine, ai
 
 ROWS, COLS = 8, 8
 SQUARE_SIZE = width//COLS
@@ -9,7 +9,7 @@ SQUARE_SIZE = width//COLS
 FPS = 60
 WIN = pygame.display.set_mode((width, height))
 IMAGES = {}
-pygame.display.set_caption("Bruh")
+pygame.display.set_caption("Atomic Chess AI (Radnom Move Generator)")
 
 pygame.init()
 
@@ -29,13 +29,16 @@ def main():
 	sqSelected = () #no square
 	playerClicks = []
 	gameOver = False
+	playerOne = playerOneHuman
+	playerTwo = playerTwoHuman
 	while run:
+		humanTurn = (gs.whiteToMove and playerOne) or (not gs.whiteToMove and playerTwo)
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
 				run = False
 
 			elif event.type == pygame.MOUSEBUTTONDOWN:
-				if not gameOver:
+				if not gameOver and humanTurn:
 					location = pygame.mouse.get_pos() #xy
 					col = location[0]//SQUARE_SIZE
 					row = location[1]//SQUARE_SIZE
@@ -76,6 +79,12 @@ def main():
 					moveMade = False
 					animate = False
 
+		if not gameOver and not humanTurn:
+			aiMove = ai.findRandomMove(validMoves)
+			gs.makeMove(aiMove)
+			moveMade = True
+			animate = True			
+
 		if moveMade:
 			if animate:
 				animateMove(gs.moveLog[-1], WIN, gs.board, clock)
@@ -85,17 +94,19 @@ def main():
 		if gs.checkmate:
 			gameOver = True
 			if gs.whiteToMove:
-				if gs.kingsExist:
-					drawText(WIN, 'Black wins by explosion!')
-				else:
-					drawText(WIN, 'Black wins by checkmate!')
+				drawText(WIN, 'Black wins by checkmate!')
 			else:
-				if gs.kingsExist:
-					drawText(WIN, 'White wins by explosion!')
-				else:
-					drawText(WIN, 'White wins by checkmate!')
+				drawText(WIN, 'White wins by checkmate!')
+		elif gs.kingBoomed:
+			gameOver = True
+			if gs.whiteToMove:
+				drawText(WIN, 'Black wins by explosion!')
+			else:
+				drawText(WIN, 'White wins by explosion!')		
 		elif gs.stalemate:
-			drawText(WIN, 'Stalemate!')					
+			gameOver = True
+			drawText(WIN, 'Stalemate!')
+
 
 		pygame.display.update()
 		clock.tick(FPS)
