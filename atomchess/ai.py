@@ -11,7 +11,7 @@ def findRandomMove(validMoves):
 	return validMoves[random.randint(0, len(validMoves)-1)]
 
 '''
-not random move ai
+not random move ai (minimax)
 '''
 def findBestMove(gs, validMoves):
 	turnMulti = 1 if gs.whiteToMove else -1
@@ -21,18 +21,24 @@ def findBestMove(gs, validMoves):
 	for playerMove in validMoves:
 		gs.makeMove(playerMove)
 		opponentsMoves = gs.getValidMoves()
-		opponentMaxScore = -checkmate
-		for opponentsMove in opponentsMoves:
-			gs.makeMove(opponentsMove)
-			if gs.checkmate:
-				score = -turnMulti * checkmate
-			elif gs.stalemate:
-				score = 0
-			else:		
-				score = -turnMulti * scoreMaterial(gs.board)
-			if score > opponentMaxScore:
-				opponentMaxScore = score
-			gs.undoMove()
+		if gs.stalemate:
+			opponentMaxScore = stalemate
+		elif gs.checkmate:
+			opponentMaxScore = -checkmate
+		else:
+			opponentMaxScore = -checkmate
+			for opponentsMove in opponentsMoves:
+				gs.makeMove(opponentsMove)
+				gs.getValidMoves()
+				if gs.checkmate:
+					score = checkmate
+				elif gs.stalemate:
+					score = 0
+				else:		
+					score = -turnMulti * scoreMaterial(gs.board)
+				if score > opponentMaxScore:
+					opponentMaxScore = score
+				gs.undoMove()
 		if opponentMinMaxScore > opponentMaxScore:
 			opponentMinMaxScore = opponentMaxScore
 			bestPlayerMove = playerMove			
