@@ -2,6 +2,7 @@
 import pygame
 from atomchess.config import *
 from atomchess import engine, ai
+import time
 
 ROWS, COLS = 8, 8
 SQUARE_SIZE = width//COLS
@@ -19,6 +20,9 @@ def loadImages():
 		IMAGES[piece] = pygame.transform.scale(pygame.image.load(f"atomchess/images/{piece}.png"), (SQUARE_SIZE, SQUARE_SIZE))
 
 def main():
+	fiftyMoves = 0
+	totalTime = 0
+	moves = 0
 	clock = pygame.time.Clock()
 	gs = engine.GameState()
 	validMoves = gs.getValidMoves()
@@ -71,6 +75,10 @@ def main():
 					moveMade = True
 					animate = False
 				if event.key == pygame.K_r: #reset by pressing r
+					print("=====NEW GAME=====")
+					fiftyMoves = 0
+					totalTime = 0
+					moves = 0
 					gs = engine.GameState()
 					validMoves = gs.getValidMoves()
 					sqSelected = ()
@@ -81,12 +89,19 @@ def main():
 					humanTurn = (gs.whiteToMove and playerOne) or (not gs.whiteToMove and playerTwo)
 
 		if not gameOver and not humanTurn:
-			aiMove = ai.findBestMove(gs, validMoves)
+			t1 = time.time()
+			aiMove = ai.findBestMoveMiniMax(gs, validMoves)
 			if aiMove == None:
 				aiMove = ai.findRandomMove(validMoves)
 			gs.makeMove(aiMove)
 			moveMade = True
-			animate = True				
+			animate = True
+			t2 = time.time()
+			t = round((t2-t1)*1000)
+			totalTime += t
+			moves += 1
+			print(f"move time: {t} ms")	
+						
 
 		if moveMade:
 			if animate:
@@ -94,6 +109,10 @@ def main():
 			validMoves = gs.getValidMoves()
 			moveMade = False
 			pygame.display.set_caption(f"ACAI (Not random but still dumb) (Score: {ai.scoreMaterial(gs.board)})")
+			fiftyMoves = fiftyMoveCheck(gs.moveLog[-1], gs, fiftyMoves)
+			if gs.checkmate or gs.stalemate:
+				print(f'avg move time: {round(totalTime/moves)} ms')
+
 		drawGameState(WIN, gs, validMoves, sqSelected)
 		if gs.checkmate:
 			gameOver = True
@@ -103,7 +122,7 @@ def main():
 				drawText(WIN, 'White wins!')
 		elif gs.stalemate:
 			gameOver = True
-			drawText(WIN, 'Stalemate!')
+			drawText(WIN, 'Draw!')
 
 
 		pygame.display.update()
@@ -117,7 +136,15 @@ def drawGameState(screen, gs, validMoves, sqSelected):
 	highlightSquares(screen, gs, validMoves, sqSelected)	
 	drawPieces(screen, gs.board)
 
-	
+def fiftyMoveCheck(move, gs, fiftyMoves):
+	if move.pieceMoved[1] != 'p' or move.piecesCaptured[1][1] == '--':
+		fiftyMoves += 1
+	else:
+		fiftyMoves = 0
+	if fiftyMoves == 100:
+		gs.stalemate = True
+		print('Draw by fifty move rule')
+	return fiftyMoves	
 
 def drawBoard(screen):
 	global colors

@@ -16,4 +16,6 @@ animationSpeed = 3 #animation speed (lower is faster)
 playerOneHuman = True #True -> human is playing
 playerTwoHuman = False #False -> ai is playing
 
+aiDepth = 3 #how many moves ahead does ai look
+
 #unfortunatly initial board position is hard coded, you can change it in engine.py
