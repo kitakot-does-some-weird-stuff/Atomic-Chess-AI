@@ -28,7 +28,6 @@ class GameState():
 		self.currentCastlingRight = CastleRights(True, True, True, True)
 		self.castleRightsLog = [CastleRights(self.currentCastlingRight.wks, self.currentCastlingRight.bks,
                                              self.currentCastlingRight.wqs, self.currentCastlingRight.bqs)]
-		self.updateCastleRights("")
 
 	def boomCheck(self, row, col):
 		self.rowStart = row-1
@@ -121,18 +120,14 @@ class GameState():
 					self.board[move.endRow][move.endCol-2] = 'wR' if self.whiteToMove else 'bR'
 					self.board[move.endRow][move.endCol+1] = '--'
 
-			self.checkmate = False
-			self.stalemate = False	
-
 	def updateCastleRights(self, move):
-		if move != "":
-			if move.pieceMoved == 'wK':
-				self.currentCastlingRight.wks = False
-				self.currentCastlingRight.wqs = False
-			elif move.pieceMoved == 'bK':
-				self.currentCastlingRight.bks = False
-				self.currentCastlingRight.bqs = False
-		if self.board[7][7] != 'wR':
+		if move.pieceMoved == 'wK':
+			self.currentCastlingRight.wks = False
+			self.currentCastlingRight.wqs = False
+		elif move.pieceMoved == 'bK':
+			self.currentCastlingRight.bks = False
+			self.currentCastlingRight.bqs = False
+		elif self.board[7][7] != 'wR':
 			self.currentCastlingRight.wks = False
 		elif self.board[7][0] != 'wR':
 			self.currentCastlingRight.wqs = False
