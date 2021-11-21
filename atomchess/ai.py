@@ -47,12 +47,13 @@ def findBestMove(gs, validMoves):
 		gs.undoMove()		
 	return bestPlayerMove	
 '''
-multiple depth minimax
+multiple depth algorithm
 '''
-def findBestMoveMiniMax(gs, validMoves):
+def findBestMove(gs, validMoves):
 	global nextMove
 	nextMove = None
-	findMoveMiniMax(gs, validMoves, Depth, gs.whiteToMove)
+	random.shuffle(validMoves)
+	findMoveNegaMaxAlphaBeta(gs, validMoves, Depth, -checkmate, checkmate, 1 if gs.whiteToMove else -1)
 	return nextMove
 
 def findMoveMiniMax(gs, validMoves, depth, whiteToMove):
@@ -85,6 +86,42 @@ def findMoveMiniMax(gs, validMoves, depth, whiteToMove):
 					nextMove = move
 			gs.undoMove()
 		return minScore
+
+def findMoveNegaMax(gs, validMoves, depth, turnMulti):
+	global nextMove
+	if depth == 0:
+		return turnMulti * scoreBoard(gs)
+	maxScore = -checkmate
+	for move in validMoves:
+		gs.makeMove(move)
+		nextMoves = gs.getValidMoves()
+		score = -findMoveNegaMax(gs, nextMoves, depth-1, -turnMulti)
+		if score > maxScore:
+			maxScore = score
+			if depth == Depth:
+				nextMove = move
+		gs.undoMove()
+	return maxScore
+
+def findMoveNegaMaxAlphaBeta(gs, validMoves, depth, alpha, beta, turnMulti):
+	global nextMove
+	if depth == 0:
+		return turnMulti * scoreBoard(gs)
+	maxScore = -checkmate
+	for move in validMoves:
+		gs.makeMove(move)
+		nextMoves = gs.getValidMoves()
+		score = -findMoveNegaMaxAlphaBeta(gs, nextMoves, depth-1, -beta, -alpha, -turnMulti)
+		if score > maxScore:
+			maxScore = score
+			if depth == Depth:
+				nextMove = move
+		gs.undoMove()
+		if maxScore > alpha:
+			alpha = maxScore
+		if alpha >= beta:
+			break
+	return maxScore	
 
 '''
 advanced eval

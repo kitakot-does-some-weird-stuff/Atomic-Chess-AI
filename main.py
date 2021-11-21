@@ -90,7 +90,7 @@ def main():
 
 		if not gameOver and not humanTurn:
 			t1 = time.time()
-			aiMove = ai.findBestMoveMiniMax(gs, validMoves)
+			aiMove = ai.findBestMove(gs, validMoves)
 			if aiMove == None:
 				aiMove = ai.findRandomMove(validMoves)
 			gs.makeMove(aiMove)
