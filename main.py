@@ -7,7 +7,7 @@ import time
 ROWS, COLS = 8, 8
 SQUARE_SIZE = width//COLS
 
-FPS = 60
+FPS = 100
 WIN = pygame.display.set_mode((width, height))
 IMAGES = {}
 pygame.display.set_caption("ACAI (Not random but still dumb)")
@@ -23,6 +23,7 @@ def main():
 	fiftyMoves = 0
 	totalTime = 0
 	moves = 0
+	gamesPlayed = 0
 	clock = pygame.time.Clock()
 	gs = engine.GameState()
 	validMoves = gs.getValidMoves()
@@ -100,7 +101,6 @@ def main():
 			t = round((t2-t1)*1000)
 			totalTime += t
 			moves += 1
-			print(f"move time: {t} ms")	
 						
 
 		if moveMade:
@@ -112,6 +112,20 @@ def main():
 			fiftyMoves = fiftyMoveCheck(gs.moveLog[-1], gs, fiftyMoves)
 			if gs.checkmate or gs.stalemate:
 				print(f'avg move time: {round(totalTime/moves)} ms')
+				if gamesPlayed < 100:
+					print("=====GAME #", gamesPlayed+1, "=====")
+					fiftyMoves = 0
+					gamesPlayed += 1
+					gs = engine.GameState()
+					validMoves = gs.getValidMoves()
+					sqSelected = ()
+					playerClicks = []
+					gameOver = False
+					moveMade = False
+					animate = False
+					humanTurn = (gs.whiteToMove and playerOne) or (not gs.whiteToMove and playerTwo)
+				else:
+					print(f'Total Moves: {moves}\nTotal Time: {totalTime}\nTotal avg. Time: {round(totalTime/moves)}')
 
 		drawGameState(WIN, gs, validMoves, sqSelected)
 		if gs.checkmate:
