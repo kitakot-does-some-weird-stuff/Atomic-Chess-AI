@@ -108,9 +108,9 @@ def main():
 				animateMove(gs.moveLog[-1], WIN, gs.board, clock)
 			validMoves = gs.getValidMoves()
 			moveMade = False
-			pygame.display.set_caption(f"ACAI (Not random but still dumb) (Score: {ai.scoreMaterial(gs.board)})")
+			pygame.display.set_caption(f"ACAI (Dumb but optimized) (Score: {ai.scoreMaterial(gs.board)})")
 			fiftyMoves = fiftyMoveCheck(gs.moveLog[-1], gs, fiftyMoves)
-			if gs.checkmate or gs.stalemate:
+			if (gs.checkmate or gs.stalemate) and moves != 0:
 				print(f'avg move time: {round(totalTime/moves)} ms')
 
 		drawGameState(WIN, gs, validMoves, sqSelected)
@@ -180,6 +180,8 @@ def animateMove(move, screen, board, clock):
 	dR = move.endRow - move.startRow
 	dC = move.endCol - move.startCol
 	framesPerSquare = animationSpeed
+	if framesPerSquare == 0:
+		framesPerSquare = -1
 	frameCount = (abs(dR) + abs(dC)) * framesPerSquare
 	for frame in range(frameCount + 1):
 		r, c = (move.startRow + dR*frame/frameCount, move.startCol + dC*frame/frameCount)

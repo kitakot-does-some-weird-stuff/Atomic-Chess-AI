@@ -11,7 +11,7 @@ highlightSqColor = (0, 0, 200) #color of selectrd square in rgb values
 highlightMovesColor = (255, 200, 0) #color of possible moves in rgb values
 highlightAlpha = 128 #transparancy of highlighted squares from 0(not transparant) to 255(invisible)
 
-animationSpeed = -3 #animation speed (lower is faster)
+animationSpeed = 3 #animation speed (lower is faster)
 
 playerOneHuman = True #True -> human is playing
 playerTwoHuman = False #False -> ai is playing

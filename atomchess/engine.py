@@ -24,7 +24,8 @@ class GameState():
 		self.checks = []
 		self.checkmate = False
 		self.stalemate = False
-		self.enpassantPossible = () #coords for the square where en passant is possible
+		self.enpassantPossible = () #coords for the square where en passant is possible\
+		self.enpassantPossibleLog = [self.enpassantPossible]
 		self.currentCastlingRight = CastleRights(True, True, True, True)
 		self.castleRightsLog = [CastleRights(self.currentCastlingRight.wks, self.currentCastlingRight.bks,
                                              self.currentCastlingRight.wqs, self.currentCastlingRight.bqs)]
@@ -73,10 +74,11 @@ class GameState():
 			self.board[move.startRow][move.endCol] = '--'
 			self.boom(move.endRow, move.endCol)
 
-		if move.pieceMoved[1] == 'p' and abs(move.startRow - move.endRow) == 2: #only on 2 sq pawn advance
+		if move.pieceMoved[1] == 'p' and abs(move.startRow - move.endRow) == 2: #en passant only on 2 sq pawn advance
 			self.enpassantPossible = ((move.startRow + move.endRow)//2, move.startCol)
 		else:
 			self.enpassantPossible = ()
+
 
 		if move.isCastleMove:
 			if move.endCol - move.startCol == 2: #kingside
@@ -85,6 +87,9 @@ class GameState():
 			else: #queenside	
 				self.board[move.endRow][move.endCol+1] = self.board[move.endRow][move.endCol-2] #moving the rook
 				self.board[move.endRow][move.endCol-2] = '--'
+
+		self.enpassantPossibleLog.append(self.enpassantPossible)
+
 		self.updateCastleRights(move)
 		self.castleRightsLog.append(CastleRights(self.currentCastlingRight.wks, self.currentCastlingRight.bks,
 							     			     self.currentCastlingRight.wqs, self.currentCastlingRight.bqs))
@@ -105,10 +110,9 @@ class GameState():
 
 			if move.isEnpassantMove:
 				self.board[move.endRow][move.endCol] = '--'
-				self.enpassantPossible = (move.endRow, move.endCol)
 
-			if move.pieceMoved[1] == 'p' and abs(move.startRow - move.endRow) == 2:
-				self.enpassantPossible = ()		
+			self.enpassantPossibleLog.pop()
+			self.enpassantPossible = self.enpassantPossibleLog[-1]
 
 			self.castleRightsLog.pop() #undoing castling rights
 			self.currentCastlingRight = copy.deepcopy(self.castleRightsLog[-1])	
@@ -134,11 +138,11 @@ class GameState():
 				self.currentCastlingRight.bqs = False
 		if self.board[7][7] != 'wR':
 			self.currentCastlingRight.wks = False
-		elif self.board[7][0] != 'wR':
+		if self.board[7][0] != 'wR':
 			self.currentCastlingRight.wqs = False
-		elif self.board[0][7] != 'bR':
+		if self.board[0][7] != 'bR':
 			self.currentCastlingRight.bks = False
-		elif self.board[0][0] != 'bR':
+		if self.board[0][0] != 'bR':
 			self.currentCastlingRight.bqs = False			
 
 	def getValidMoves(self):
