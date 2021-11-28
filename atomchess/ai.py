@@ -2,7 +2,7 @@ import random
 from .config import aiDepth
 
 pieceScore = {'K': 99999, 'Q': 900, 'R': 500, 'B': 300, 'N': 300, 'p': 100}
-checkmate = 99999
+checkmate = 9999
 stalemate = 0
 Depth = aiDepth
 '''

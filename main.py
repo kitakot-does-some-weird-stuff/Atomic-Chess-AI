@@ -58,7 +58,6 @@ def main():
 						playerClicks.append(sqSelected)
 					if len(playerClicks) == 2:
 						move = engine.Move(playerClicks[0], playerClicks[1], gs.board) #click #2
-						print(move.getChessNotation())
 						for i in range(len(validMoves)):
 							if move == validMoves[i]:
 								gs.makeMove(validMoves[i])

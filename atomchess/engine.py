@@ -168,24 +168,28 @@ class GameState():
 				if pieceChecking[1] == 'N':
 					validSquares = [(checkRow, checkCol)]
 				else:
-					for i in range(1, 8):
+					for i in range(1, 7):
+						print(check)
 						validSquare = (kingRow + check[2] * i, kingCol + check[3] * i) #check[2] and check[3] are check directions
 						validSquares.append(validSquare)
 						if validSquare[0] == checkRow and validSquare[1] == checkCol:
+							if self.KingNear(validSquare[0], validSquare[1], allyColor):
+								validSquares.pop()
 							break
+						print(validSquares)
 				for i in range(len(moves)-1, -1, -1):
 					if moves[i].pieceMoved[1] != 'K':
-						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) or (self.board[moves[i].endRow][moves[i].endCol] != '--' and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): #move doesnt block check or capture piece 
+						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) and not ((self.board[moves[i].endRow][moves[i].endCol] == '--' or moves[i].isEnpassantMove) and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): #move doesnt block check or capture piece 
 							moves.remove(moves[i])
 			else: #double check
 				moves = self.getAllPossibleMoves()
 				for i in range(len(moves)-1, -1, -1):
-					if moves[i].pieceMoved[1] != 'K' and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) or (self.board[moves[i].endRow][moves[i].endCol] != '--' and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): 
+					if moves[i].pieceMoved[1] != 'K' and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) or ((self.board[moves[i].endRow][moves[i].endCol] != '--' or moves[i].isEnpassantMove) and  self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): 
 							moves.remove(moves[i])
 		else: #not in check
 			moves = self.getAllPossibleMoves()
 			for i in range(len(moves)-1, -1, -1):
-					if self.board[moves[i].endRow][moves[i].endCol] != '--' and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor): #you cant explode your own king
+					if (self.board[moves[i].endRow][moves[i].endCol] != '--' or moves[i].isEnpassantMove) and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor): #you cant explode your own king
 							moves.remove(moves[i])
 
 		self.enpassantPossible = tempEnpassantPossible
@@ -210,9 +214,9 @@ class GameState():
 		self.boomCheck(r, c)
 		for r1 in range(self.rowStart, self.rowEnd+1, 1):
 			for c1 in range(self.colStart, self.colEnd+1, 1):
-				if (self.board[r1][c1] == "wK" and allyColor == 'w') or (self.board[r1][c1] == "bK" and allyColor == 'b'): #frienly king (not good)
+				if (self.board[r1][c1][0] == allyColor and self.board[r1][c1][1] == 'K'): #frienly king (not good)
 					return False
-				elif (self.board[r1][c1] == "wK" and allyColor == 'b') or (self.board[r1][c1] == "bK" and allyColor == 'w'): #enemy king (good)
+				elif (self.board[r1][c1][0] != allyColor and self.board[r1][c1][1] == 'K'): #enemy king (good)
 					return True
 		return False
 
@@ -284,11 +288,11 @@ class GameState():
 		return inCheck, pins, checks 
 
 	def KingNear(self, r, c, color):
-		self.boomCheck(r, c)
-		for r1 in range(self.rowStart, self.rowEnd+1, 1):
-			for c1 in range(self.colStart, self.colEnd+1, 1):
-				if (self.board[r1][c1] == "wK" and color == 'w') or (self.board[r1][c1] == "bK" and color == 'b'): 
-					return True
+		for r1 in range(r-1, r+2, 1):
+			for c1 in range(c-1, c, 1):
+				if 0<=r1<=7 and 0<=c1<=7:
+					if (self.board[r1][c1] == "wK" and color == 'w') or (self.board[r1][c1] == "bK" and color == 'b'): 
+						return True
 		return False
 
 	def squareUnderAttack(self, r, c): #bruh i just copied and modified self.checkForPinsAndChecks()
@@ -360,48 +364,71 @@ class GameState():
 				pinDirection = (self.pins[i][2], self.pins[i][3])
 				self.pins.remove(self.pins[i])
 				break
+		if self.whiteToMove:
+			moveAmount = -1
+			startRow = 6
+			enemyColor = 'b'
+			kingRow, kingCol = self.whiteKingLocation
+		else:
+			moveAmount = 1
+			startRow = 1
+			enemyColor = 'w'
+			kingRow, kingCol = self.blackKingLocation 
+			
 
-		if self.whiteToMove: #white pawn moves
-			if self.board[r-1][c] == '--': #1 sqare pawn advance
-				if not piecePinned or pinDirection == (-1, 0):
-					moves.append(Move((r, c), (r-1, c), self.board))
-					if r == 6 and self.board[r-2][c] == '--': #2 square pawn advance
-						moves.append(Move((r,c), (r-2, c), self.board))
-			if c-1 >= 0:
-				if self.board[r-1][c-1][0] == 'b': #theres enemy to capture on the left
-					if not piecePinned or pinDirection == (-1, -1):
-						moves.append(Move((r, c), (r-1, c-1), self.board))
-				elif (r-1, c-1) == self.enpassantPossible:
-					if not piecePinned or pinDirection == (-1, -1):
-						moves.append(Move((r, c), (r-1, c-1), self.board, isEnpassantMove=True))		
-			if c+1 <= 7:
-				if self.board[r-1][c+1][0] == 'b': #same on the right
-					if not piecePinned or pinDirection == (-1, 1):
-						moves.append(Move((r, c), (r-1, c+1), self.board))
-				elif (r-1, c+1) == self.enpassantPossible:
-					if not piecePinned or pinDirection == (-1, +1):
-						moves.append(Move((r, c), (r-1, c+1), self.board, isEnpassantMove=True))		
-
-		else: #black pawn moves
-			if self.board[r+1][c] == '--': #1 sqare pawn advance
-				if not piecePinned or pinDirection == (1, 0):
-					moves.append(Move((r, c), (r+1, c), self.board))
-					if r == 1 and self.board[r+2][c] == '--': #2 square pawn advance
-						moves.append(Move((r,c), (r+2, c), self.board))
-			if c-1 >= 0:
-				if self.board[r+1][c-1][0] == 'w': #theres enemy to capture on the left
-					if not piecePinned or pinDirection == (1, -1):
-						moves.append(Move((r, c), (r+1, c-1), self.board))
-				elif (r+1, c-1) == self.enpassantPossible:
-					if not piecePinned or pinDirection == (1, -1):
-						moves.append(Move((r, c), (r+1, c-1), self.board, isEnpassantMove=True))		
-			if c+1 <= 7:
-				if self.board[r+1][c+1][0] == 'w': #same on the right
-					if not piecePinned or pinDirection == (1, 1):
-						moves.append(Move((r, c), (r+1, c+1), self.board))
-				elif (r+1, c+1) == self.enpassantPossible:
-					if not piecePinned or pinDirection == (1, 1):
-						moves.append(Move((r, c), (r+1, c+1), self.board, isEnpassantMove=True))			
+		if self.board[r+moveAmount][c] == '--': #1 sqare pawn advance
+			if not piecePinned or pinDirection == (moveAmount, 0):
+				moves.append(Move((r, c), (r+moveAmount, c), self.board))
+				if r == startRow and self.board[r+2*moveAmount][c] == '--': #2 square pawn advance
+					moves.append(Move((r,c), (r+2*moveAmount, c), self.board))
+		if c-1 >= 0:
+			if not piecePinned or pinDirection == (moveAmount, -1):
+				if self.board[r+moveAmount][c-1][0] == enemyColor: #theres enemy to capture on the left
+					moves.append(Move((r, c), (r+moveAmount, c-1), self.board))
+				if (r+moveAmount, c-1) == self.enpassantPossible:
+					attackingPiece = blockingPiece = False
+					if kingRow == r:
+						if kingCol < c:
+							insideRange = range(kingCol+1, c-1)
+							outsideRange = range(c+1, 8)
+						else:
+							insideRange = range(kingCol-1, c, -1)
+							outsideRange = range(c-2, -1, -1)
+						for i in insideRange:
+							if self.board[r][i] != '--':
+								blockingPiece = True
+						for i in outsideRange:
+							square = self.board[r][i]
+							if square[0] == enemyColor and (square[1] == 'R' or square[1] == 'Q'):
+								attackingPiece = True
+							elif square != '--':
+								blockingPiece = True
+					if not attackingPiece or blockingPiece:
+						moves.append(Move((r, c), (r+moveAmount, c-1), self.board, isEnpassantMove=True))		
+		if c+1 <= 7:
+			if not piecePinned or pinDirection == (moveAmount, 1):
+				if self.board[r+moveAmount][c+1][0] == enemyColor: #same on the right:
+					moves.append(Move((r, c), (r+moveAmount, c+1), self.board))
+				if (r+moveAmount, c+1) == self.enpassantPossible:
+					attackingPiece = blockingPiece = False
+					if kingRow == r:
+						if kingCol < c:
+							insideRange = range(kingCol+1, c)
+							outsideRange = range(c+2, 8)
+						else:
+							insideRange = range(kingCol-1, c+1, -1)
+							outsideRange = range(c-1, -1, -1)
+						for i in insideRange:
+							if self.board[r][i] != '--':
+								blockingPiece = True
+						for i in outsideRange:
+							square = self.board[r][i]
+							if square[0] == enemyColor and (square[1] == 'R' or square[1] == 'Q'):
+								attackingPiece = True
+							elif square != '--':
+								blockingPiece = True
+					if not attackingPiece or blockingPiece:
+						moves.append(Move((r, c), (r+moveAmount, c+1), self.board, isEnpassantMove=True))		
 
 	def getRookMoves(self, r, c, moves):
 		piecePinned = False
