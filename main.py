@@ -1,14 +1,17 @@
 #!/usr/bin/python3
 import pygame
+from pygame.draw import line
 from atomchess.config import *
 from atomchess import engine, ai
 import time
 
 ROWS, COLS = 8, 8
-SQUARE_SIZE = width//COLS
+SQUARE_SIZE = boardWidth//COLS
+MOVE_LOG_PANEL_WIDTH = moveLogPanelWidth
+MOVE_LOG_PANEL_HEIGHT = boardHeight
 
 FPS = 60
-WIN = pygame.display.set_mode((width, height))
+WIN = pygame.display.set_mode((boardWidth+MOVE_LOG_PANEL_WIDTH, boardHeight))
 IMAGES = {}
 pygame.display.set_caption("ACAI (Not random but still dumb)")
 
@@ -24,6 +27,7 @@ def main():
 	totalTime = 0
 	moves = 0
 	clock = pygame.time.Clock()
+	moveLogFont = pygame.font.SysFont("Arial", 14, False, False)
 	gs = engine.GameState()
 	validMoves = gs.getValidMoves()
 	moveMade = False
@@ -46,7 +50,7 @@ def main():
 					location = pygame.mouse.get_pos() #xy
 					col = location[0]//SQUARE_SIZE
 					row = location[1]//SQUARE_SIZE
-					if (sqSelected == (row, col)) or (gs.board[row][col] == '--' and sqSelected == ()):
+					if (sqSelected == (row, col)) or col >= 8:
 						sqSelected = () #deselect
 						playerClicks = []
 					else:
@@ -100,8 +104,7 @@ def main():
 			t = round((t2-t1)*1000)
 			totalTime += t
 			moves += 1
-			print(f"move time: {t} ms")	
-						
+			print(f"move time: {t} ms")						
 
 		if moveMade:
 			if animate:
@@ -109,42 +112,31 @@ def main():
 			validMoves = gs.getValidMoves()
 			moveMade = False
 			pygame.display.set_caption(f"ACAI (Dumb but optimized) (Score: {ai.scoreMaterial(gs.board)})")
-			fiftyMoves = fiftyMoveCheck(gs.moveLog[-1], gs, fiftyMoves)
+			if len(gs.moveLog) > 0:
+				fiftyMoves = fiftyMoveCheck(gs.moveLog[-1], gs, fiftyMoves)
 			if (gs.checkmate or gs.stalemate) and moves != 0:
 				print(f'avg move time: {round(totalTime/moves)} ms')
 
-		drawGameState(WIN, gs, validMoves, sqSelected)
-		if gs.checkmate:
+		drawGameState(WIN, gs, validMoves, sqSelected, moveLogFont)
+		if gs.checkmate or gs.stalemate:
 			gameOver = True
-			if gs.whiteToMove:
-				drawText(WIN, 'Black wins!')
-			else:
-				drawText(WIN, 'White wins!')
-		elif gs.stalemate:
-			gameOver = True
-			drawText(WIN, 'Draw!')
-
-
+			if gs.checkmate:
+				if gs.whiteToMove:
+					text = 'Black wins!'
+				else:
+					text = 'White wins!'
+			elif gs.stalemate:
+				text = 'Draw!'
+			drawEndGameText(WIN, text)
 		pygame.display.update()
 		clock.tick(FPS)
-
-
 	pygame.quit()
 
-def drawGameState(screen, gs, validMoves, sqSelected):
+def drawGameState(screen, gs, validMoves, sqSelected, moveLogFont):
 	drawBoard(screen)
 	highlightSquares(screen, gs, validMoves, sqSelected)	
 	drawPieces(screen, gs.board)
-
-def fiftyMoveCheck(move, gs, fiftyMoves):
-	if move.pieceMoved[1] != 'p' or move.piecesCaptured[1][1] == '--':
-		fiftyMoves += 1
-	else:
-		fiftyMoves = 0
-	if fiftyMoves == 100:
-		gs.stalemate = True
-		print('Draw by fifty move rule')
-	return fiftyMoves	
+	drawMoveLog(screen, gs, moveLogFont)
 
 def drawBoard(screen):
 	global colors
@@ -159,7 +151,32 @@ def drawPieces(screen, board):
 		for c in range(COLS):
 			piece = board[r][c]
 			if piece != "--":
-				screen.blit(IMAGES[piece], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))				
+				screen.blit(IMAGES[piece], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))	
+
+def drawMoveLog(screen, gs, font):
+	moveLogRect = pygame.Rect(boardWidth, 0, MOVE_LOG_PANEL_WIDTH, MOVE_LOG_PANEL_HEIGHT)
+	pygame.draw.rect(screen, (0, 0, 0), moveLogRect)
+	moveLog = gs.moveLog
+	moveTexts = []
+	for i in range(0, len(moveLog), 2):
+		moveString = str(i//2 + 1) + '. ' + str(moveLog[i]) + '  '
+		if i+1 < len(moveLog):
+			moveString += str(moveLog[i+1]) + ' '
+		moveTexts.append(moveString)
+
+	movesPerRow = 3	
+	padding = 5
+	lineSpacing = 2
+	textY = padding
+	for i in range(0, len(moveTexts), movesPerRow):
+		text = ''
+		for j in range(movesPerRow):
+			if i+j < len(moveTexts):
+				text += moveTexts[i+j]
+		textObject = font.render(text, True, pygame.Color('White'))
+		textLocation = moveLogRect.move(padding, textY)
+		screen.blit(textObject, textLocation)
+		textY += textObject.get_height() + lineSpacing							
 
 def highlightSquares(screen, gs, validMoves, sqSelected):
 	if sqSelected != ():
@@ -194,10 +211,20 @@ def animateMove(move, screen, board, clock):
 		pygame.display.update()
 		clock.tick(FPS)
 
-def drawText(screen, text):
+def fiftyMoveCheck(move, gs, fiftyMoves):
+	if move.pieceMoved[1] != 'p' or move.piecesCaptured[1][1] == '--':
+		fiftyMoves += 1
+	else:
+		fiftyMoves = 0
+	if fiftyMoves == 100:
+		gs.stalemate = True
+		print('Draw by fifty move rule')
+	return fiftyMoves			
+
+def drawEndGameText(screen, text):
 	font = pygame.font.SysFont("comicsansms", 32, True, False)
 	textObject = font.render(text, 0, (190, 190, 190))
-	textLocation = pygame.Rect(0, 0, width, height).move(width/2 - textObject.get_width()/2, height/2 - textObject.get_height()/2)
+	textLocation = pygame.Rect(0, 0, boardWidth, boardHeight).move(boardWidth/2 - textObject.get_width()/2, boardHeight/2 - textObject.get_height()/2)
 	screen.blit(textObject, textLocation)
 	textObject = font.render(text, 0, (0, 0, 0))
 	screen.blit(textObject, textLocation.move(2, 2))		

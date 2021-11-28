@@ -1,3 +1,4 @@
+from random import gammavariate
 import pygame
 import copy
 
@@ -98,10 +99,10 @@ class GameState():
 		if len(self.moveLog) != 0:
 			move = self.moveLog.pop()
 			self.board[move.startRow][move.startCol] = move.pieceMoved #move the moved piece back
-			self.boomCheck(move.endRow, move.endCol)
-			for r in range(self.rowStart, self.rowEnd+1, 1):
-				for c in range(self.colStart, self.colEnd+1, 1):
-					self.board[r][c] = move.piecesCaptured[r-self.rowStart][c-self.colStart] #return the taken/exploded pieces on the board
+			for r in range(move.endRow-1, move.endRow+2, 1):
+				for c in range(move.endCol-1,move.endCol+2, 1):
+					if 0<=r<=7 and 0<=c<=7:
+						self.board[r][c] = move.piecesCaptured[r-move.endRow+1][c-move.endCol+1]
 			self.whiteToMove = not self.whiteToMove
 			if move.pieceMoved == 'wK':
 				self.whiteKingLocation = (move.startRow, move.startCol)
@@ -545,15 +546,18 @@ class Move():
 		self.startCol = startSq[1]
 		self.endRow = endSq[0]
 		self.endCol = endSq[1]
-		GameState.boomCheck(GameState, self.endRow, self.endCol)
-		for r in range(GameState.rowStart, GameState.rowEnd+1, 1):
-			for c in range(GameState.colStart, GameState.colEnd+1, 1):
-				self.piecesCaptured[r-GameState.rowStart][c-GameState.colStart] = board[r][c] #neighbor check
+		for r in range(self.endRow-1, self.endRow+2, 1):
+			for c in range(self.endCol-1, self.endCol+2, 1):
+				if 0<=r<=7 and 0<=c<=7:
+					self.piecesCaptured[r-self.endRow+1][c-self.endCol+1] = board[r][c] #neighbor check
+				else:
+					self.piecesCaptured[r-self.endRow+1][c-self.endCol+1] = '--'
 		self.pieceMoved = board[self.startRow][self.startCol]
 		self.isPawnPromotion = (self.pieceMoved == 'wp' and self.endRow == 0) or (self.pieceMoved == 'bp' and self.endRow == 7) #promotion
 		self.isEnpassantMove = isEnpassantMove #en passant
 		self.isCastleMove = isCastleMove
 
+		self.isCapture = self.piecesCaptured[1][1] != '--'
 		self.moveID = self.startRow * 1000 + self.startCol * 100 + self.endRow * 10 + self.endCol
 
 	def __eq__(self, other):
@@ -566,3 +570,21 @@ class Move():
 
 	def getRankFile(self, r, c):
 		return self.colsToFiles[c] + self.rowsToRanks[r]
+	
+	def __str__(self):
+		if self.isCastleMove:
+			return 'O-O' if self.endCol == 6 else 'O-O-O'
+
+		endSquare = self.getRankFile(self.endRow, self.endCol)
+
+		if self.pieceMoved[1] == 'p':
+			if self.isCapture:
+				return self.colsToFiles[self.startCol] + 'x' + endSquare
+			else:
+				return endSquare
+
+		moveString = self.pieceMoved[1]
+		if self.isCapture:
+			moveString += 'x'
+		return moveString + endSquare		
+
