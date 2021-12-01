@@ -169,17 +169,15 @@ class GameState():
 					validSquares = [(checkRow, checkCol)]
 				else:
 					for i in range(1, 7):
-						print(check)
 						validSquare = (kingRow + check[2] * i, kingCol + check[3] * i) #check[2] and check[3] are check directions
 						validSquares.append(validSquare)
 						if validSquare[0] == checkRow and validSquare[1] == checkCol:
 							if self.KingNear(validSquare[0], validSquare[1], allyColor):
 								validSquares.pop()
 							break
-						print(validSquares)
 				for i in range(len(moves)-1, -1, -1):
 					if moves[i].pieceMoved[1] != 'K':
-						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) and not ((self.board[moves[i].endRow][moves[i].endCol] == '--' or moves[i].isEnpassantMove) and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): #move doesnt block check or capture piece 
+						if not (moves[i].endRow, moves[i].endCol) in validSquares and not self.kingVulnerable(moves[i].endRow, moves[i].endCol) or ((self.board[moves[i].endRow][moves[i].endCol] == '--' or moves[i].isEnpassantMove) and self.KingNear(moves[i].endRow, moves[i].endCol, allyColor)): #move doesnt block check or capture piece 
 							moves.remove(moves[i])
 			else: #double check
 				moves = self.getAllPossibleMoves()
@@ -289,7 +287,7 @@ class GameState():
 
 	def KingNear(self, r, c, color):
 		for r1 in range(r-1, r+2, 1):
-			for c1 in range(c-1, c, 1):
+			for c1 in range(c-1, c+2, 1):
 				if 0<=r1<=7 and 0<=c1<=7:
 					if (self.board[r1][c1] == "wK" and color == 'w') or (self.board[r1][c1] == "bK" and color == 'b'): 
 						return True

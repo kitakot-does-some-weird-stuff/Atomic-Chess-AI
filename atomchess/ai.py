@@ -15,7 +15,7 @@ def findRandomMove(validMoves):
 '''
 not random move ai (2 depth minimax)
 '''
-def findBestMove(gs, validMoves):
+def findBestMoveMiniMaxNoRecusrion(gs, validMoves):
 	turnMulti = 1 if gs.whiteToMove else -1
 	random.shuffle(validMoves)
 	opponentMinMaxScore = checkmate

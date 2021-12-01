@@ -1,6 +1,5 @@
 #!/usr/bin/python3
 import pygame
-from pygame.draw import line
 from atomchess.config import *
 from atomchess import engine, ai
 import time
@@ -158,12 +157,12 @@ def drawMoveLog(screen, gs, font):
 	moveLog = gs.moveLog
 	moveTexts = []
 	for i in range(0, len(moveLog), 2):
-		moveString = str(i//2 + 1) + '. ' + str(moveLog[i]) + '  '
+		moveString = str(i//2 + 1) + '. ' + str(moveLog[i]) + ' '
 		if i+1 < len(moveLog):
 			moveString += str(moveLog[i+1]) + ' '
 		moveTexts.append(moveString)
 
-	movesPerRow = 3	
+	movesPerRow = 4
 	padding = 5
 	lineSpacing = 2
 	textY = padding
@@ -211,7 +210,8 @@ def animateMove(move, screen, board, clock):
 		clock.tick(FPS)
 
 def fiftyMoveCheck(move, gs, fiftyMoves):
-	if move.pieceMoved[1] != 'p' or move.piecesCaptured[1][1] == '--':
+	print(fiftyMoves)
+	if move.pieceMoved[1] != 'p' and move.piecesCaptured[1][1] == '--':
 		fiftyMoves += 1
 	else:
 		fiftyMoves = 0

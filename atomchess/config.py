@@ -4,7 +4,7 @@ import pygame
 here you can change visual and game settings
 '''
 boardWidth = boardHeight = 480 #screen size in pixels
-moveLogPanelWidth = 240
+moveLogPanelWidth = 320
 
 boardColors = [(240, 240, 210), (120, 150, 85)] #board colors in rgb values (pygame.Color("color name") also works)
 
