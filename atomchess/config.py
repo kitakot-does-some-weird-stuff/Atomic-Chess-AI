@@ -14,7 +14,7 @@ highlightAlpha = 128 #transparancy of highlighted squares from 0(not transparant
 
 animationSpeed = 3 #animation speed (lower is faster)
 
-playerOneHuman = True #True -> human is playing
+playerOneHuman = False #True -> human is playing
 playerTwoHuman = False #False -> ai is playing
 
 aiDepth = 4 #how many moves ahead does ai look

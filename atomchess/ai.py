@@ -5,6 +5,62 @@ pieceScore = {'K': 99999, 'Q': 900, 'R': 500, 'B': 300, 'N': 300, 'p': 100}
 checkmate = 9999
 stalemate = 0
 Depth = aiDepth
+
+knightScores =[[10, 10, 10, 10, 10, 10, 10, 10],
+			   [10, 20, 20, 20, 20, 20, 20, 10],
+			   [10, 20, 30, 30, 30, 30, 20, 10],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [10, 20, 30, 30, 30, 30, 20, 10],
+			   [10, 20, 20, 20, 20, 20, 20, 10],
+			   [10, 10, 10, 10, 10, 10, 10, 10]]
+
+bishopScores =[[40, 30, 20, 10, 10, 20, 30, 40],
+			   [30, 40, 30, 20, 20, 30, 40, 30],
+			   [20, 30, 40, 30, 30, 40, 30, 20],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [20, 30, 40, 30, 30, 40, 30, 20],
+			   [30, 40, 30, 20, 20, 30, 40, 30],
+			   [40, 30, 20, 10, 10, 20, 30, 40]]
+
+queenScores = [[10, 10, 10, 30, 10, 10, 10, 10],
+			   [10, 20, 30, 30, 30, 10, 10, 10],
+			   [10, 40, 30, 30, 30, 40, 20, 10],
+			   [10, 20, 30, 30, 30, 20, 20, 10],
+			   [10, 20, 30, 30, 30, 20, 20, 10],
+			   [10, 40, 30, 30, 30, 40, 20, 10],
+			   [10, 10, 20, 30, 30, 10, 10, 10],
+			   [10, 10, 10, 30, 10, 10, 10, 10]]
+
+rookScores =  [[40, 30, 40, 40, 40, 40, 30, 40],
+			   [40, 40, 40, 40, 40, 40, 40, 40],
+			   [10, 10, 20, 30, 30, 20, 10, 10],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [10, 10, 20, 20, 20, 20, 10, 10],
+			   [40, 40, 40, 40, 40, 40, 40, 40],
+			   [40, 30, 40, 40, 40, 40, 30, 40]]
+			   			   
+wPawnScores = [[80, 80, 80, 80, 80, 80, 80, 80], 
+			   [80, 80, 80, 80, 80, 80, 80, 80],
+			   [50, 60, 60, 70, 70, 60, 60, 50],
+			   [20, 20, 30, 50, 50, 30, 30, 20],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [10, 10, 20, 30, 30, 20, 10, 10],
+			   [10, 10, 10, 00, 00, 10, 10, 10],
+			   [00, 00, 00, 00, 00, 00, 00, 00]]
+
+bPawnScores = [[00, 00, 00, 00, 00, 00, 00, 00],
+			   [10, 10, 10, 00, 00, 10, 10, 10],
+			   [10, 10, 20, 30, 30, 20, 10, 10],
+			   [10, 20, 30, 40, 40, 30, 20, 10],
+			   [20, 30, 30, 50, 50, 30, 30, 20],
+			   [50, 60, 60, 70, 70, 60, 60, 50],			   
+			   [80, 80, 80, 80, 80, 80, 80, 80],
+			   [80, 80, 80, 80, 80, 80, 80, 80],]			   
+
+piecePositionScores = {'N': knightScores, 'Q': queenScores, 'B': bishopScores, 'R':rookScores, 'bp':bPawnScores, 'wp':wPawnScores}
 '''
 random move ai
 '''
@@ -135,12 +191,20 @@ def scoreBoard(gs):
 	elif gs.stalemate:
 		return stalemate
 	score = 0
-	for row in gs.board:
-		for square in row:
-			if square[0] == 'w':
-				score += pieceScore[square[1]]
-			elif square[0] == 'b':
-				score -= pieceScore[square[1]]
+	for row in range(len(gs.board)):
+		for col in range(len(gs.board[row])):
+			square = gs.board[row][col]
+			if square != '--':
+				piecePositionScore = 0
+				if square[1] != 'K':
+					if square[1] == 'p':
+						piecePositionScore = piecePositionScores[square][row][col]
+					else:
+						piecePositionScore = piecePositionScores[square[1]][row][col]
+				if square[0] == 'w':
+					score += pieceScore[square[1]] + piecePositionScore
+				elif square[0] == 'b':
+					score -= pieceScore[square[1]] + piecePositionScore
 
 	return score	
 '''

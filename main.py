@@ -12,7 +12,7 @@ MOVE_LOG_PANEL_HEIGHT = boardHeight
 FPS = 60
 WIN = pygame.display.set_mode((boardWidth+MOVE_LOG_PANEL_WIDTH, boardHeight))
 IMAGES = {}
-pygame.display.set_caption("ACAI (Not random but still dumb)")
+pygame.display.set_caption("ACAI (dumb but optimized (or is it))")
 
 pygame.init()
 
@@ -109,7 +109,7 @@ def main():
 				animateMove(gs.moveLog[-1], WIN, gs.board, clock)
 			validMoves = gs.getValidMoves()
 			moveMade = False
-			pygame.display.set_caption(f"ACAI (Dumb but optimized) (Score: {ai.scoreMaterial(gs.board)})")
+			pygame.display.set_caption(f"ACAI (Dumb but optimized(or is it?)) (Score: {ai.scoreBoard(gs)})")
 			if len(gs.moveLog) > 0:
 				fiftyMoves = fiftyMoveCheck(gs.moveLog[-1], gs, fiftyMoves)
 			if (gs.checkmate or gs.stalemate) and moves != 0:
@@ -210,7 +210,6 @@ def animateMove(move, screen, board, clock):
 		clock.tick(FPS)
 
 def fiftyMoveCheck(move, gs, fiftyMoves):
-	print(fiftyMoves)
 	if move.pieceMoved[1] != 'p' and move.piecesCaptured[1][1] == '--':
 		fiftyMoves += 1
 	else:
