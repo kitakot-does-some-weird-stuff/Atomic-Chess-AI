@@ -1,5 +1,4 @@
 from random import gammavariate
-import pygame
 import copy
 
 class GameState():
@@ -610,6 +609,9 @@ class Move():
 
 		moveString = self.pieceMoved[1]
 		if self.isCapture:
-			moveString += 'x'
-		return moveString + endSquare		
+			moveString += 'x'	
+
+		return moveString + endSquare
+
+			
 

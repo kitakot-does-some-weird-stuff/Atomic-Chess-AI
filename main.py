@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 import pygame
+import webbrowser
 from atomchess.config import *
 from atomchess import engine, ai
 import time
@@ -89,6 +90,12 @@ def main():
 					moveMade = False
 					animate = False
 					humanTurn = (gs.whiteToMove and playerOne) or (not gs.whiteToMove and playerTwo)
+				if event.key == pygame.K_e: #export to lichess.org
+					gameLink = 'https://lichess.org/paste?pgn=[Variant+""Atomic"""]+'
+					for i in range(len(moveTexts)):
+						gameLink += moveTexts[i].replace(' ', '+')
+					webbrowser.open(gameLink)
+					
 
 		if not gameOver and not humanTurn:
 			t1 = time.time()
@@ -120,11 +127,11 @@ def main():
 			gameOver = True
 			if gs.checkmate:
 				if gs.whiteToMove:
-					text = 'Black wins!'
+					text = 'Чёрные побеждают!'
 				else:
-					text = 'White wins!'
+					text = 'Белые побеждают!'
 			elif gs.stalemate:
-				text = 'Draw!'
+				text = 'Ничья!'
 			drawEndGameText(WIN, text)
 		pygame.display.update()
 		clock.tick(FPS)
@@ -152,6 +159,7 @@ def drawPieces(screen, board):
 				screen.blit(IMAGES[piece], pygame.Rect(c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))	
 
 def drawMoveLog(screen, gs, font):
+	global moveTexts
 	moveLogRect = pygame.Rect(boardWidth, 0, MOVE_LOG_PANEL_WIDTH, MOVE_LOG_PANEL_HEIGHT)
 	pygame.draw.rect(screen, (0, 0, 0), moveLogRect)
 	moveLog = gs.moveLog
@@ -160,7 +168,7 @@ def drawMoveLog(screen, gs, font):
 		moveString = str(i//2 + 1) + '. ' + str(moveLog[i]) + ' '
 		if i+1 < len(moveLog):
 			moveString += str(moveLog[i+1]) + ' '
-		moveTexts.append(moveString)
+		moveTexts.append(moveString)	
 
 	movesPerRow = 4
 	padding = 5
@@ -220,11 +228,25 @@ def fiftyMoveCheck(move, gs, fiftyMoves):
 	return fiftyMoves			
 
 def drawEndGameText(screen, text):
+	text2 = 'R - Начать заново'
+	text3 = 'E - Экспортировать партию'
 	font = pygame.font.SysFont("comicsansms", 32, True, False)
 	textObject = font.render(text, 0, (190, 190, 190))
 	textLocation = pygame.Rect(0, 0, boardWidth, boardHeight).move(boardWidth/2 - textObject.get_width()/2, boardHeight/2 - textObject.get_height()/2)
 	screen.blit(textObject, textLocation)
 	textObject = font.render(text, 0, (0, 0, 0))
+	screen.blit(textObject, textLocation.move(2, 2))
+
+	textObject = font.render(text2, 0, (190, 190, 190))
+	textLocation = pygame.Rect(0, 30, boardWidth, boardHeight).move(boardWidth/2 - textObject.get_width()/2, boardHeight/2 - textObject.get_height()/2)
+	screen.blit(textObject, textLocation)
+	textObject = font.render(text2, 0, (0, 0, 0))
+	screen.blit(textObject, textLocation.move(2, 2))
+
+	textObject = font.render(text3, 0, (190, 190, 190))
+	textLocation = pygame.Rect(0, 60, boardWidth, boardHeight).move(boardWidth/2 - textObject.get_width()/2, boardHeight/2 - textObject.get_height()/2)
+	screen.blit(textObject, textLocation)
+	textObject = font.render(text3, 0, (0, 0, 0))
 	screen.blit(textObject, textLocation.move(2, 2))		
 
 			
