@@ -1,4 +1,3 @@
-
 import pygame
 '''
 -------------CONFIGURATION FILE-------------

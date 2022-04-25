@@ -1,5 +1,6 @@
 #!/usr/bin/python3
-from chess.variant import AtomicBoard, Move
+from chess.variant import AtomicBoard
+from chess import Move
 import chess.pgn
 from atomchess.config import *
 from atomchess import ai
@@ -68,7 +69,7 @@ def main():
 						playerClicks.append(col+(56-row*8))
 					if len(playerClicks) == 2:
 						try:
-							move = chess.Move(playerClicks[0], playerClicks[1], 5 if board.piece_type_at(playerClicks[0]) == 1 and (0 <= playerClicks[1] <= 7 or 56 <= playerClicks[1] <= 63) else None ) 
+							move = Move(playerClicks[0], playerClicks[1], 5 if board.piece_type_at(playerClicks[0]) == 1 and (0 <= playerClicks[1] <= 7 or 56 <= playerClicks[1] <= 63) else None ) 
 							board.push_san(board.san(move))
 							node = node.add_variation(move)
 							playerClicks = []
@@ -128,18 +129,6 @@ def main():
 			if board.is_game_over() and not (playerOneHuman and playerTwoHuman):
 				print(f'avg move time: {round(totalTime/moves)/100} ms')
 
-		if board.is_game_over():
-			if board.is_variant_end or board.is_checkmate:
-				if board.turn:
-					text = 'Чёрные побеждают!'
-					gamePGN.headers['Result'] = '""0-1""'
-				else:
-					text = 'Белые побеждают!'
-					gamePGN.headers['Result'] = '""1-0""'
-			else:
-				text = 'Ничья!'
-				gamePGN.headers['Result'] = '""1/2-1/2""'
-			#drawEndGameText(WIN, text)
 		drawGameState(WIN, sqSelected, validMoves)		
 	p.quit	
 
