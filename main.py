@@ -68,18 +68,14 @@ def main():
 						sqSelected = (row, col) #click #1
 						playerClicks.append(col+(56-row*8))
 					if len(playerClicks) == 2:
-						try:
-							move = Move(playerClicks[0], playerClicks[1], 5 if board.piece_type_at(playerClicks[0]) == 1 and (0 <= playerClicks[1] <= 7 or 56 <= playerClicks[1] <= 63) else None ) 
-							board.push_san(board.san(move))
+						move = Move(playerClicks[0], playerClicks[1], 5 if board.piece_type_at(playerClicks[0]) == 1 and (0 <= playerClicks[1] <= 7 or 56 <= playerClicks[1] <= 63) else None ) 
+						if move in validMoves:
+							board.push(move)
 							node = node.add_variation(move)
 							playerClicks = []
 							moveMade = True
 							animate = True
-							sqSelected = ()
-						except ValueError:
-							pass
-						except AssertionError:
-							pass						
+							sqSelected = ()				
 						if not moveMade:
 							playerClicks = []
 
