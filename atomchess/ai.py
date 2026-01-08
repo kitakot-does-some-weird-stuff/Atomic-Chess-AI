@@ -18,11 +18,11 @@ def findBestMove(board, validMoves): #todo: add transpositions
 
 def evaluate(board):
     material = 0
-    for i in board.piece_map():
-        piece = str(board.piece_map()[i])
-        material += (1 if str.isupper(piece) else -1) * values[str.upper(piece)]
-        turnMulti = 1 if board.turn else -1
-    return material * turnMulti
+    for square, piece in board.piece_map().items():
+        sign = 1 if piece.color else -1
+        material += sign * values[piece.symbol().upper()]
+    turn_multiplier = 1 if board.turn else -1
+    return material * turn_multiplier
 
 def search(depth, board, alpha, beta, validMoves):
     global nextMove
