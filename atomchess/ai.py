@@ -20,20 +20,17 @@ class AI:
         return self.nextMove
 
     def evaluate(self, board):
-        board_hash = hash(board.board_fen())
-        if board_hash in self.transpositionTable:
-            print(board.board_fen(), self.transpositionTable[board_hash])
-            return self.transpositionTable[board_hash]
-        
-        material = 0
-        for square, piece in board.piece_map().items():
-            sign = 1 if piece.color else -1
-            material += sign * self.values[piece.symbol().upper()]
+        pos_key = board.board_fen()
+        material = self.transpositionTable.get(pos_key)
+        if material is None:
+            material = 0
+            for square, piece in board.piece_map().items():
+                sign = 1 if piece.color else -1
+                material += sign * self.values[piece.symbol().upper()]
+            self.transpositionTable[pos_key] = material
+
         turn_multiplier = 1 if board.turn else -1
-        
-        score = material * turn_multiplier
-        self.transpositionTable[board_hash] = score
-        return score
+        return material * turn_multiplier
 
     def search(self, depth, board, alpha, beta, validMoves):
         if depth == 0:
