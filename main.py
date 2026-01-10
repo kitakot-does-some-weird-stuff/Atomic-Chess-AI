@@ -95,7 +95,7 @@ def main():
 					gamePGN = initiatePGN(gamePGN)
 					node = gamePGN
 				if e.key == p.K_e: #export to lichess.org
-					gameLink = 'https://lichess.org/paste?pgn=[Variant+""Atomic"""]'
+					gameLink = 'https://lichess.org/paste?pgn=[Variant+"Atomic"]'
 					gameLink += str(gamePGN).replace('\n', '+').replace(' ', '+') 
 					webbrowser.open(gameLink)	
 
@@ -168,13 +168,13 @@ def drawPieces(screen):
 			screen.blit(IMAGES[piece], p.Rect(i%8*SQUARE_SIZE, boardHeight-((i//8+1)*SQUARE_SIZE), SQUARE_SIZE, SQUARE_SIZE))			
 
 def initiatePGN(pgn):
-	pgn.headers['Event'] = '""Python chess Ai game by Kitakot""'
-	pgn.headers['Site'] = '"""-""'
-	pgn.headers['Date'] = '""-""'
-	pgn.headers['Round'] = '""-""'
-	pgn.headers['Result'] = '""*""'
-	pgn.headers['White'] = '""Human""' if playerOneHuman else '""AI""'
-	pgn.headers['Black'] = '""Human""' if playerTwoHuman else '""AI""'
+	pgn.headers['Event'] = 'Python chess Ai game by Kitakot'
+	pgn.headers['Site'] = '-'
+	pgn.headers['Date'] = '-'
+	pgn.headers['Round'] = '-'
+	pgn.headers['Result'] = '*'
+	pgn.headers['White'] = 'Human' if playerOneHuman else 'AI'
+	pgn.headers['Black'] = 'Human' if playerTwoHuman else 'AI'
 	return pgn
 
 
