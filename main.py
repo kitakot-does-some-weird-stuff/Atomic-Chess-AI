@@ -48,6 +48,7 @@ def main():
 	playerClicks = []
 	playerOne = playerOneHuman
 	playerTwo = playerTwoHuman
+	ai_player = ai.AI()
 
 	while run:
 		humanTurn = (board.turn and playerOne) or (not board.turn and playerTwo)
@@ -101,9 +102,9 @@ def main():
 
 		if not board.is_game_over() and not humanTurn and len(validMoves) != 0:
 			t1 = time.time()
-			aiMove = ai.findBestMove(board, validMoves)
+			aiMove = ai_player.findBestMove(board, validMoves)
 			if aiMove == None:
-				aiMove = ai.findRandomMove(board, validMoves)
+				aiMove = ai_player.findRandomMove(board, validMoves)
 			print(aiMove)
 			board.push(aiMove)
 			node = node.add_variation(aiMove)
