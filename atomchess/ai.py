@@ -37,9 +37,8 @@ def search(depth, board, alpha, beta, validMoves):
     maxScore = -999999 
     for m in validMoves:
         board.push(m)
-        validMoves = list(board.legal_moves)
-        random.shuffle(validMoves)
-        eval = -search(depth-1, board, -beta, -alpha, validMoves)
+        nextValidMoves = list(board.legal_moves)
+        eval = -search(depth-1, board, -beta, -alpha, nextValidMoves)
         if eval > maxScore:
             maxScore = eval
             if depth == Depth:

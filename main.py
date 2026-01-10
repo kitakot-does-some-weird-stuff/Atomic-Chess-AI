@@ -13,9 +13,9 @@ SQUARE_SIZE = boardWidth//COLS
 MOVE_LOG_PANEL_HEIGHT = boardHeight
 
 FPS = 60
-WIN = pygame.display.set_mode((boardWidth, boardHeight))
+WIN = p.display.set_mode((boardWidth, boardHeight))
 IMAGES = {}
-pygame.display.set_caption("ACAI")
+p.display.set_caption("ACAI")
 
 fenToImg = {'P': 'wp', 'R': 'wR', 'N': 'wN', 'B': 'wB', 'Q': 'wQ', 'K': 'wK',
 			'p': 'bp', 'r': 'bR', 'n': 'bN', 'b': 'bB', 'q': 'bQ', 'k': 'bK'}
@@ -27,7 +27,7 @@ p.init()
 def loadImages():
 	pieces = ["wp", "wR", "wN", "wB", "wQ", "wK", "bp", "bR", "bN", "bB", "bQ", "bK"]
 	for piece in pieces:
-		IMAGES[piece] = pygame.transform.scale(pygame.image.load(f"atomchess/images/{piece}.png"), (SQUARE_SIZE, SQUARE_SIZE))
+		IMAGES[piece] = p.transform.scale(p.image.load(f"atomchess/images/{piece}.png"), (SQUARE_SIZE, SQUARE_SIZE))
 
 def main():
 	global board
@@ -94,7 +94,7 @@ def main():
 					gamePGN = chess.pgn.Game()
 					gamePGN = initiatePGN(gamePGN)
 					node = gamePGN
-				if e.key == pygame.K_e: #export to lichess.org
+				if e.key == p.K_e: #export to lichess.org
 					gameLink = 'https://lichess.org/paste?pgn=[Variant+""Atomic"""]'
 					gameLink += str(gamePGN).replace('\n', '+').replace(' ', '+') 
 					webbrowser.open(gameLink)	
@@ -121,12 +121,12 @@ def main():
 				#animateMove(gs.moveLog[-1], WIN, gs.board, clock)
 			validMoves = list(board.legal_moves)
 			moveMade = False
-			pygame.display.set_caption(f"ACAI")
+			p.display.set_caption(f"ACAI")
 			if board.is_game_over() and not (playerOneHuman and playerTwoHuman):
 				print(f'avg move time: {round(totalTime/moves)/100} ms')
 
 		drawGameState(WIN, sqSelected, validMoves)		
-	p.quit	
+	p.quit()
 
 def drawGameState(screen, sqSelected, validMoves):
 	drawBoard(screen)
@@ -134,7 +134,7 @@ def drawGameState(screen, sqSelected, validMoves):
 	drawPieces(screen)
 
 def highlightSquares(screen, sqSelected, validMoves):
-	s = pygame.Surface((SQUARE_SIZE, SQUARE_SIZE))
+	s = p.Surface((SQUARE_SIZE, SQUARE_SIZE))
 	s.set_alpha(highlightAlpha)
 	if sqSelected != ():
 		r, c = sqSelected
@@ -159,13 +159,13 @@ def drawBoard(screen):
 	for r in range(ROWS):
 		for c in range(COLS):
 			color = colors[((r+c) % 2)]		
-			pygame.draw.rect(screen, color, (c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
+			p.draw.rect(screen, color, (c*SQUARE_SIZE, r*SQUARE_SIZE, SQUARE_SIZE, SQUARE_SIZE))
 
 def drawPieces(screen):
 	for i in range(64):
 		if board.piece_at(i) != None:
 			piece = fenToImg[board.piece_at(i).symbol()]
-			screen.blit(IMAGES[piece], pygame.Rect(i%8*SQUARE_SIZE, boardHeight-((i//8+1)*SQUARE_SIZE), SQUARE_SIZE, SQUARE_SIZE))			
+			screen.blit(IMAGES[piece], p.Rect(i%8*SQUARE_SIZE, boardHeight-((i//8+1)*SQUARE_SIZE), SQUARE_SIZE, SQUARE_SIZE))			
 
 def initiatePGN(pgn):
 	pgn.headers['Event'] = '""Python chess Ai game by Kitakot""'
